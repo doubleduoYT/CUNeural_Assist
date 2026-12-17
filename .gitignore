@@ -1,0 +1,12 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+TestResults/
+# Never commit game files
+*.dll
+*.exe
+*.apk
+*.zip
+Managed/
