@@ -1,0 +1,21 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      # Core only. The adapter compile check needs the game's assemblies, which are never
+      # stored in this repository; run tools/compile-check locally (see README).
+      - run: dotnet test tests/CUNeural.Assist.Core.Tests -c Release
