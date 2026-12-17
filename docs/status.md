@@ -34,9 +34,11 @@
 | 화면 기반 대체 백엔드 | 미구현 | CUNeural에 재사용할 화면 인식 코드가 없음 |
 | CI | 구현 | Core 테스트만 실행(게임 DLL이 없어 컴파일 검사는 로컬 전용) |
 
-## Phase 2 이후: 미착수
+## Phase 2 이후
 
-FallAssist, LedgeProtection, MiningAssist, SmartGrip, AutoBalance, AutoHands(미니게임별 컨트롤러),
+FallAssist Core는 위험한 낙하 중 잡기 가능한 거리에서 위 입력만 요청한다. 포트에는 등록하지 않았다. 점프 쿨다운을 모르면 동작하지 않는다. 착지 예측과 실제 잡기 검증은 남아 있다.
+
+LedgeProtection, MiningAssist, SmartGrip, AutoBalance, AutoHands(미니게임별 컨트롤러),
 InteractionAssist, TremorCompensation, ToolAssist, MedicalAssist, EnergyAssist, EmergencyAssist,
 InventoryAssist, AdaptiveAssist — **모두 미구현.**
 
