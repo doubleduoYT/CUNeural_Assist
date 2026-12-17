@@ -34,3 +34,13 @@ five mining cases. Smart level, opt in. Only observed pickaxe cooldown rises wit
 matching recoil after near-rest trigger braking. Aim correction uses prior screen position.
 No resource identification or verified live impulse multiplier. Test misses, tool changes,
 aim drift, moving targets and manual takeover offline before use. No game build or run.
+
+## Hands milestone
+Mining 87f6f53 passed Actions 50007996593. Release 100/100. Full level only.
+`AssistHost.Instance.Hands.EnterPlayerCode(code, visibleCentres, Time.unscaledTimeAsDouble)`
+accepts explicit digits and calibrated visible button centres in window coordinates.
+Cancel() discards the sequence. API only, no calibration or code entry UI yet.
+One active pointer. No benefit verified for Q on keypad. All other games excluded.
+Feedback adapts damping to observed consciousness and strength with bounded bias.
+Test repeated digits, click latency, layout changes, tremor and override offline.
+Press observations cannot prove that the keypad accepted a digit. No real build/run.
