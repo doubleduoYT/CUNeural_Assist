@@ -250,5 +250,58 @@ namespace CUNeural.Assist.Core.Tests
                 Assert.True(g.Allow("m", InputChannel.Use, 1f, i * 0.016));
             }
         }
+
+        [Fact]
+        public void StopDuringClientTickDiscardsEarlierRequests()
+        {
+            var rt = new ArbitrationRuntime();
+            rt.Register(new FakeClient("nav") { OnTick = (s,a) =>
+                a.Submit(Req.Axis("nav",InputPriority.Navigation,InputChannel.MoveX,1)) });
+            rt.Register(new FakeClient("stop") { OnTick = (s,a) => rt.EmergencyStop.Engage(0,"test") });
+            var frame = rt.Step(Snap.Ok(),null);
+            Assert.True(frame.Inhibited);
+            Assert.DoesNotContain(frame.Outputs,o => o.Active);
+        }
+
+        [Fact]
+        public void DiagnosticsLogTransitionsWithoutPointerCoordinates()
+        {
+            var path = System.IO.Path.GetTempFileName();
+            try
+            {
+                using (var mgr = new ModuleManager(new AssistConfig { DiagnosticsCsv = true }))
+                {
+                    mgr.Diagnostics.OpenCsv(path, "sim");
+                    var m = new FakeModule("probe",InputPriority.Survival);
+                    m.OnTick = (s,c) => c.Pointer(new Runtime.Math.Vec2(1234,1234),"private");
+                    mgr.Register(m);
+                    mgr.Tick(Snap.Ok(),null);
+                    mgr.Tick(Snap.Ok(0.1),null);
+                    mgr.EmergencyStop.Engage(0.2,"test");
+                    mgr.Tick(Snap.Ok(0.2),null);
+                }
+                string log = System.IO.File.ReadAllText(path);
+                Assert.Contains("acquire,probe,Aim",log);
+                Assert.Contains("release,probe,Aim",log);
+                Assert.Contains("EmergencyStop",log);
+                Assert.DoesNotContain("private",log);
+                Assert.DoesNotContain("1234",log);
+            }
+            finally { System.IO.File.Delete(path); }
+        }
+
+        [Theory]
+        [InlineData(InputChannel.MoveX)]
+        [InlineData(InputChannel.MoveY)]
+        [InlineData(InputChannel.Jump)]
+        public void GuardBoundariesSurviveSuspension(InputChannel c)
+        {
+            var g = new LocomotionGuard();
+            for (int i = 0; i <= 16; ++i) Assert.True(g.Allow("test",c,1,i / 8.0));
+            Assert.False(g.Allow("test",c,1,2.125));
+            g.Reset("test");
+            Assert.False(g.Allow("test",c,1,3));
+            Assert.True(g.Allow("test",c,1,4));
+        }
     }
 }

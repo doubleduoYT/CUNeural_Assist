@@ -58,6 +58,9 @@ namespace CUNeural.Assist.OfficialPC
                     if (!cfg.Modules.ContainsKey(name)) cfg.Module(name).Enabled = false;
                 if (!File.Exists(path)) cfg.Save(path);
                 manager = new ModuleManager(cfg, ArbitrationRuntime.Shared);
+                if (cfg.DiagnosticsCsv)
+                    manager.Diagnostics.OpenCsv(Path.Combine(Paths.ConfigPath, "CUNeural_Assist.csv"),
+                        DateTime.UtcNow.ToString("yyyyMMddTHHmmssZ"));
                 manager.Register(new FallAssist());
                 manager.Register(new MiningAssist());
                 manager.Register(Hands);

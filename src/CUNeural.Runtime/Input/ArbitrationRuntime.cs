@@ -133,6 +133,8 @@ namespace CUNeural.Runtime.Input
                 }
             }
 
+            // A client may engage the stop while earlier requests are pending.
+            if (EmergencyStop.Engaged) inhibit |= InhibitReason.EmergencyStop;
             if (inhibit != InhibitReason.None || fault)
             {
                 if (fault) inhibit |= InhibitReason.ModuleError;

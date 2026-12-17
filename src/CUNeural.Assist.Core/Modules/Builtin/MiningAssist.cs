@@ -11,7 +11,9 @@ namespace CUNeural.Assist.Core.Modules.Builtin
         public override InputPriority Priority => InputPriority.Physical;
         private string tool;
         private float previousCooldown, previousSpeed;
-        private double until;
+        private double until, pendingUntil;
+        private float pendingKick;
+        private bool previousTerrain;
         private int direction;
         private Vec2 pointer;
         public override string Status => direction == 0 ? "idle" : "braking";
@@ -29,12 +31,14 @@ namespace CUNeural.Assist.Core.Modules.Builtin
         {
             direction = 0;
             tool = null;
+            pendingKick = 0;
+            previousTerrain = false;
         }
 
         public override void Tick(GameSnapshot s, ModuleContext ctx)
         {
             // Use the observed swing multiplier when available. Velocity governs braking.
-            float recoil = RecoilX(s.ActiveItem.Id, s.AimWorld - s.Position, s.Mass, float.IsNaN(s.SwingMultiplier) ? 1 : s.SwingMultiplier);
+            float recoil = RecoilX(s.ActiveItem.Id, s.AimWorld - s.SwingOrigin, s.Mass, s.SwingMultiplier);
             if (s.ReversedControls || !s.Grounded || !s.Standing || !s.Conscious || s.Climbing || s.GameplayUiOpen ||
                 s.Minigame.Active || !s.ActiveItem.Present || !MathUtil.IsFinite(recoil) ||
                 !MathUtil.IsFinite(s.AttackCooldown) || !s.Velocity.IsFinite ||
@@ -46,13 +50,21 @@ namespace CUNeural.Assist.Core.Modules.Builtin
                 { OnSuspended(); return; }
 
             float vx = s.Velocity.X;
-            if (tool != s.ActiveItem.Id) direction = 0;
-            else if (s.AttackCooldown > previousCooldown && Math.Abs(previousSpeed) < 0.4f &&
-                     (vx - previousSpeed) * Math.Sign(recoil) > 0.4f)
+            if (tool != s.ActiveItem.Id) OnSuspended();
+            else if (previousTerrain && s.AttackCooldown > previousCooldown && Math.Abs(previousSpeed) < 0.4f)
             {
-                direction = -Math.Sign(recoil);
+                pendingKick = recoil;
+                pendingUntil = ctx.Now + 0.09;
+            }
+            // An attack can be observed one update before physics integrates its impulse.
+            if (pendingKick != 0 && ctx.Now <= pendingUntil && Math.Abs(pendingKick) > 0.4f &&
+                (vx - previousSpeed) * Math.Sign(pendingKick) > 0.4f)
+            {
+                direction = -Math.Sign(pendingKick);
+                pendingKick = 0;
                 until = ctx.Now + 0.18 * ctx.Strength;
             }
+            previousTerrain = s.TerrainStrike;
             tool = s.ActiveItem.Id;
             previousCooldown = s.AttackCooldown;
             previousSpeed = vx;

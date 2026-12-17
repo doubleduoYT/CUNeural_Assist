@@ -1,5 +1,4 @@
-// CUNeural_Assist — mobile-port adapter (Casualties: Unknown Mobile, HGSoft).
-// Compiled as part of the port's Unity project. Reads only public game members
+// Shared Unity observations. Reads only public game members
 // (see docs/phase0-research.md); never writes game state.
 using System;
 using System.Collections.Generic;
@@ -13,13 +12,13 @@ namespace CUNeural.Assist.UnityCommon
     /// <summary>Fills a <see cref="GameSnapshot"/> from the running game without allocating per frame.</summary>
     public abstract class UnityStateReader : IObservationSource
     {
-        /// <summary>Only climbables whose AABB is within this distance are copied (cost bound).</summary>
         protected abstract bool Online { get; }
         protected abstract bool ChatOpen { get; }
         protected abstract Vector3 Pointer { get; }
         protected virtual bool CompatibilityGrab(Body body) => false;
         public float ClimbableScanRadius = 30f;
 
+        private readonly RaycastHit2D[] strikes = new RaycastHit2D[32];
         private readonly List<ClimbableInfo> _pool = new List<ClimbableInfo>();
 
         public void Read(GameSnapshot s)
@@ -127,6 +126,15 @@ namespace CUNeural.Assist.UnityCommon
             s.MoveForce = body.actualMoveForce;
             s.ActualMaxSpeed = body.actualMaxSpeed;
             s.AimWorld = V(body.targetLookPos);
+            s.TerrainStrike = false;
+            if (!s.Online && s.Grounded && s.Standing && body.limbs != null && body.limbs.Length > 1 &&
+                body.limbs[1] && (s.ActiveItem.Id == "pickaxe" || s.ActiveItem.Id == "titaniumpickaxe" ||
+                                  s.ActiveItem.Id == "woodpickaxe"))
+            {
+                Vector2 origin = body.limbs[1].transform.position;
+                s.SwingOrigin = V(origin);
+                s.TerrainStrike = TerrainInReach(body, origin, (Vector2)body.targetLookPos - origin);
+            }
             s.BodyMoveDir = V(body.moveDir);
             s.PointerScreen = V(Pointer);
 
@@ -154,6 +162,26 @@ namespace CUNeural.Assist.UnityCommon
 
             s.Valid = s.Position.IsFinite && s.Velocity.IsFinite;
             if (!s.Valid) s.InvalidReason = "non-finite body state";
+        }
+
+        // Match the pickaxe sweep, but decline ambiguous building or animal hits.
+        private bool TerrainInReach(Body body, Vector2 origin, Vector2 aim)
+        {
+            if (aim.sqrMagnitude < 0.0001f) return false;
+            var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
+            filter.SetLayerMask(Physics2D.DefaultRaycastLayers);
+            int count = Physics2D.BoxCast(origin, new Vector2(1,3.5f),
+                Mathf.Atan2(aim.y,aim.x) * Mathf.Rad2Deg, aim.normalized, filter, strikes, 5.2f);
+            if (count == strikes.Length) return false;
+            bool block = false;
+            for (int i = 0; i < count; ++i)
+            {
+                var hit = strikes[i].transform;
+                if (hit == body.transform) continue;
+                if (hit.TryGetComponent<BuildingEntity>(out var entity) && !entity.cantHit) return false;
+                if (hit.CompareTag("BlockGround")) block = true;
+            }
+            return block;
         }
 
         private static string ItemId(Body body, int slot)

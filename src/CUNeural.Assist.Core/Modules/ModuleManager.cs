@@ -37,6 +37,7 @@ namespace CUNeural.Assist.Core.Modules
         private readonly AssistFrame _frame = new AssistFrame();
         private readonly Stopwatch _sw = new Stopwatch();
         private GameSnapshot _current;
+        private readonly string[] _owners = new string[InputChannels.Count];
 
         /// <param name="runtime">Shared runtime; null creates a private one (tests, single-client hosts).</param>
         public ModuleManager(AssistConfig config, ArbitrationRuntime runtime = null)
@@ -140,6 +141,22 @@ namespace CUNeural.Assist.Core.Modules
             _frame.Inhibit = rf.Inhibit | ClientInhibit;
             foreach (var o in _frame.Outputs)
                 if (o.Active && Owns(o.Owner)) Diagnostics.For(o.Owner).InterventionFrames++;
+            if (Config.DiagnosticsCsv)
+            {
+                if (Diagnostics.LastInhibit != _frame.Inhibit)
+                    Diagnostics.Event(state, "gate", ClientId, null, _frame.Inhibit.ToString());
+                for (int i = 0; i < _owners.Length; i++)
+                {
+                    var output = _frame.Outputs[i];
+                    if (_owners[i] == output.Owner) continue;
+                    if (_owners[i] != null)
+                        Diagnostics.Event(state, "release", _owners[i], (InputChannel)i, string.Empty);
+                    _owners[i] = output.Owner;
+                    if (output.Active)
+                        Diagnostics.Event(state, "acquire", output.Owner, (InputChannel)i, output.Priority.ToString());
+                }
+                if (Diagnostics.Frames % 60 == 0) Diagnostics.Flush();
+            }
             _sw.Stop();
             Diagnostics.RecordFrame(_frame.Inhibit, _sw.ElapsedTicks * 1e6 / Stopwatch.Frequency);
             return _frame;

@@ -86,3 +86,23 @@ use F9 for up to five seconds of rotation. Check release at stamina 20 or batter
 99.5%, on pointer input, on F10, and when changing games. The distinct HG crank,
 touch-only command entry and other games are unsupported. Q has no observed benefit
 for these two single-pointer tasks. All medical and self-harm tasks are excluded.
+
+## Terrain and safety verification
+Hand commands 2aae20e passed Actions 50009647078. Local Release 130/130
+(74 baseline, 56 added unit and simulation cases). This includes seven fall
+override and inhibition cases from concurrent codex/alpha-windows d7d5fc5.
+No changes pushed to that branch or codex/fall-assist. No open Assist PR at check.
+Navigator codex/runtime-v1 0848038 still passes 19/19 and both vector directories match.
+
+Mining now requires an observed BlockGround sweep and declines ambiguous building
+or animal hits. It uses limb origin and swing multiplier and allows 90 ms for
+observed recoil. It cannot confirm which block took damage. Guard tests cover
+both axes and jump, including the unchanged two-second limit and one-second
+cooldown across suspension. A shared stop during client tick cancels pending output.
+Enable diagnostics_csv to record channel acquisitions, releases and gate changes,
+without pointer positions or keypad values. PC writes BepInEx/config/CUNeural_Assist.csv.
+
+Final local checks passed on both Windows reference sets (zero warnings/errors)
+and the eight offline PC hook patterns. No Windows gameplay, Android build or
+live ownership migration was tested. Next run the offline gameplay matrix above.
+For current HEAD CI see the tests workflow filtered to codex/phase2 on GitHub.

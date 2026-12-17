@@ -41,6 +41,37 @@ namespace CUNeural.Assist.Core.Tests
             manager.Tick(s, player).Outputs[(int)channel];
 
         [Theory]
+        [InlineData(InputChannel.Jump)]
+        [InlineData(InputChannel.MoveY)]
+        public void PlayerInputOnFirstFramePreventsCatch(InputChannel channel)
+        {
+            player[channel] = true;
+            Assert.DoesNotContain(manager.Tick(s, player).Outputs, o => o.Active);
+            Assert.False(manager.IsFaulted(fall.Id));
+        }
+
+        [Theory]
+        [InlineData("stop")]
+        [InlineData("focus")]
+        [InlineData("online")]
+        [InlineData("minigame")]
+        [InlineData("invalid")]
+        public void InhibitDuringCatchReleasesEveryChannel(string reason)
+        {
+            Assert.True(Tick().Pressed);
+            switch (reason)
+            {
+                case "stop": manager.EmergencyStop.Engage(0, "test"); break;
+                case "focus": s.HasFocus = false; break;
+                case "online": s.Online = true; break;
+                case "minigame": s.Minigame.Active = true; break;
+                case "invalid": s.Valid = false; break;
+            }
+            Assert.DoesNotContain(manager.Tick(s, player).Outputs, o => o.Active);
+            Assert.False(manager.IsFaulted(fall.Id));
+        }
+
+        [Theory]
         [InlineData(0.5f, false, false)]
         [InlineData(1f, true, false)]
         [InlineData(1f, false, true)]

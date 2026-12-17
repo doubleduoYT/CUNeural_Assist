@@ -54,6 +54,8 @@ namespace CUNeural.Runtime.Observation
         public bool FacingRight;
         public bool ReversedControls;
         public bool CompatibilityGrabInRange;
+        public bool TerrainStrike;
+        public Vec2 SwingOrigin;
         public float SwingMultiplier = float.NaN;
         public Vec2 Position;
         public Vec2 Velocity;
