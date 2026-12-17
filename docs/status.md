@@ -38,7 +38,9 @@
 
 FallAssist는 공유 Runtime의 지면 예측과 잡기 가능 판정을 이용한다. 기본 설정은 꺼짐이다. 쿨다운은 추정하며 실제 입력과 착지 결과는 미검증이다.
 
-LedgeProtection, MiningAssist, SmartGrip, AutoBalance, AutoHands(미니게임별 컨트롤러),
+MiningAssist는 관측한 곡괭이 반동만 보정한다. AutoHands는 사용자가 제공한 키패드 입력과 보정 좌표를 받는 API 단계다. 두 기능 모두 실게임 미검증이다.
+
+LedgeProtection, SmartGrip, AutoBalance, 키패드 외 미니게임 컨트롤러,
 InteractionAssist, TremorCompensation, ToolAssist, MedicalAssist, EnergyAssist, EmergencyAssist,
 InventoryAssist, AdaptiveAssist — **모두 미구현.**
 

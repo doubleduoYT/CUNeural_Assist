@@ -27,6 +27,7 @@ namespace CUNeural.Assist.UnityPort
         public PlayerActivity Player { get; } = new PlayerActivity();
         public PortInputBackend Backend { get; } = new PortInputBackend();
         public InputLoopbackTest LoopbackTest { get; } = new InputLoopbackTest();
+        public AutoHands Hands { get; } = new AutoHands();
         public AssistFrame LastFrame { get; private set; }
         public string ConfigPath { get; private set; }
         public readonly List<string> Warnings = new List<string>();
@@ -63,6 +64,9 @@ namespace CUNeural.Assist.UnityPort
             Manager.Register(LoopbackTest);
             if (!cfg.Modules.ContainsKey("fall_assist")) cfg.Module("fall_assist").Enabled = false;
             Manager.Register(new FallAssist());
+            if (!cfg.Modules.ContainsKey("mining_assist")) cfg.Module("mining_assist").Enabled = false;
+            Manager.Register(new MiningAssist());
+            Manager.Register(Hands);
             ApplyHotkeyConfig();
             if (!File.Exists(ConfigPath)) SaveConfig();
             if (cfg.DiagnosticsCsv)
@@ -159,6 +163,7 @@ namespace CUNeural.Assist.UnityPort
 
         private void SafeRelease()
         {
+            Hands.Cancel();
             try { Backend.ReleaseAll(Time.unscaledTimeAsDouble); }
             catch (Exception e) { Debug.LogError("[CUNeural_Assist] release failed: " + e.Message); }
         }
