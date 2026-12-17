@@ -1,0 +1,75 @@
+using System;
+using CUNeural.Runtime.Input;
+using CUNeural.Runtime.Math;
+using CUNeural.Runtime.Observation;
+
+namespace CUNeural.Assist.Core.Modules.Builtin
+{
+    public sealed class MiningAssist : AssistModule
+    {
+        public override string Id => "mining_assist";
+        public override InputPriority Priority => InputPriority.Physical;
+        private string tool;
+        private float previousCooldown, previousSpeed;
+        private double until;
+        private int direction;
+        private Vec2 pointer;
+        public override string Status => direction == 0 ? "idle" : "braking";
+
+        public static float RecoilX(string id, Vec2 aim, float mass, float multiplier)
+        {
+            float impulse = id == "woodpickaxe" ? 280 :
+                id == "pickaxe" || id == "titaniumpickaxe" ? 300 : float.NaN;
+            if (!aim.IsFinite || aim.SqrMagnitude < 1e-6f || !(mass > 0) || !(multiplier > 0))
+                return float.NaN;
+            return -aim.Normalized.X * impulse * multiplier / mass;
+        }
+
+        public override void OnSuspended()
+        {
+            direction = 0;
+            tool = null;
+        }
+
+        public override void Tick(GameSnapshot s, ModuleContext ctx)
+        {
+            // Unit multiplier predicts direction only. Measured velocity governs braking.
+            float recoil = RecoilX(s.ActiveItem.Id, s.AimWorld - s.Position, s.Mass, 1);
+            if (!s.Grounded || !s.Standing || !s.Conscious || s.Climbing || s.GameplayUiOpen ||
+                s.Minigame.Active || !s.ActiveItem.Present || !MathUtil.IsFinite(recoil) ||
+                !MathUtil.IsFinite(s.AttackCooldown) || !s.Velocity.IsFinite ||
+                !s.PointerScreen.IsFinite || !(s.MoveForce > 0) || !(s.FixedDeltaTime > 0) ||
+                !ctx.IsPlayerLocked(InputChannel.Use))
+            { OnSuspended(); return; }
+            foreach (var channel in InputChannels.All)
+                if (channel != InputChannel.Use && ctx.IsPlayerLocked(channel))
+                { OnSuspended(); return; }
+
+            float vx = s.Velocity.X;
+            if (tool != s.ActiveItem.Id) direction = 0;
+            else if (s.AttackCooldown > previousCooldown && Math.Abs(previousSpeed) < 0.4f &&
+                     (vx - previousSpeed) * Math.Sign(recoil) > 0.4f)
+            {
+                direction = -Math.Sign(recoil);
+                until = ctx.Now + 0.18 * ctx.Strength;
+            }
+            tool = s.ActiveItem.Id;
+            previousCooldown = s.AttackCooldown;
+            previousSpeed = vx;
+            // Release before one more force step could reverse motion. Never chase position.
+            float stop = Math.Max(0.2f, s.MoveForce / s.Mass * s.FixedDeltaTime);
+            if (direction == 0 || ctx.Now >= until || -vx * direction <= stop ||
+                recoil * direction >= 0)
+                direction = 0;
+            else
+            {
+                ctx.Axis(InputChannel.MoveX, direction, "pickaxe recoil");
+                if (Vec2.Distance(pointer, s.PointerScreen) > 2 && pointer.X > 0 && pointer.Y > 0 &&
+                    pointer.X < s.ScreenWidth && pointer.Y < s.ScreenHeight)
+                    ctx.Pointer(pointer, "restore mining aim");
+                return;
+            }
+            pointer = s.PointerScreen;
+        }
+    }
+}

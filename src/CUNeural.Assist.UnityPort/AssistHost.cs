@@ -63,6 +63,8 @@ namespace CUNeural.Assist.UnityPort
             Manager.Register(LoopbackTest);
             if (!cfg.Modules.ContainsKey("fall_assist")) cfg.Module("fall_assist").Enabled = false;
             Manager.Register(new FallAssist());
+            if (!cfg.Modules.ContainsKey("mining_assist")) cfg.Module("mining_assist").Enabled = false;
+            Manager.Register(new MiningAssist());
             ApplyHotkeyConfig();
             if (!File.Exists(ConfigPath)) SaveConfig();
             if (cfg.DiagnosticsCsv)

@@ -27,3 +27,10 @@ logs separate from mock tests. Never commit Managed files or game content.
 
 Next work includes mining, hand controllers, optional ownership, Navigator contracts
 and separately verified PC 1.0.1 hooks.
+
+## Mining milestone
+Fall commit 7d9e2e5 passed Actions 50007832463. Release 94/94 including
+five mining cases. Smart level, opt in. Only observed pickaxe cooldown rises with
+matching recoil after near-rest trigger braking. Aim correction uses prior screen position.
+No resource identification or verified live impulse multiplier. Test misses, tool changes,
+aim drift, moving targets and manual takeover offline before use. No game build or run.
