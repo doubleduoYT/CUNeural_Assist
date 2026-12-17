@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace CUNeural.Assist.OfficialPC
 {
-    [BepInPlugin(Id, "CUNeural Assist", "0.2.0")]
+    [BepInPlugin(Id, "CUNeural Assist", "0.1.0")]
     [DefaultExecutionOrder(-500)]
     public sealed class Plugin : BaseUnityPlugin
     {
@@ -41,6 +41,31 @@ namespace CUNeural.Assist.OfficialPC
         private int frame = -1;
         private ChannelOutput[] output;
         private bool wasClick, click;
+        private int previousMask = -1;
+        private Runtime.Safety.InhibitReason? previousInhibit;
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) Release();
+            Logger.LogInfo("focus=" + focused);
+        }
+
+        private void Trace(AssistFrame result)
+        {
+            if (previousInhibit != result.GlobalInhibit)
+            {
+                previousInhibit = result.GlobalInhibit;
+                Logger.LogInfo("safety inhibit=" + result.GlobalInhibit);
+            }
+            // Only channel activity, never typed characters or keypad values.
+            int mask = 0;
+            foreach (var c in InputChannels.All)
+                if (result.Outputs[(int)c].Active) mask |= 1 << (int)c;
+            if (mask != previousMask)
+            {
+                previousMask = mask;
+                Logger.LogInfo("input activeMask=" + mask + " frame=" + Time.frameCount);
+            }
+        }
         public AutoHands Hands { get; } = new AutoHands();
 
         private void Awake()
@@ -155,6 +180,7 @@ namespace CUNeural.Assist.OfficialPC
                 player[InputChannel.Aim] = (Input.mousePosition - lastMouse).sqrMagnitude > 0;
                 lastMouse = Input.mousePosition;
                 var result = manager.Tick(state, player);
+                Trace(result);
                 if (result.GlobalInhibit != Runtime.Safety.InhibitReason.None) { Release(); return; }
                 output = result.Outputs;
                 wasClick = click;
@@ -165,7 +191,7 @@ namespace CUNeural.Assist.OfficialPC
             {
                 Release();
                 manager.EmergencyStop.Engage(Time.unscaledTimeAsDouble,"PC input fault");
-                Logger.LogError(e);
+                Logger.LogError("safety input fault " + e.GetType().Name);
             }
         }
 

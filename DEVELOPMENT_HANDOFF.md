@@ -97,3 +97,12 @@ use F9 for up to five seconds of rotation. Check release at stamina 20 or batter
 99.5%, on pointer input, on F10, and when changing games. The distinct HG crank,
 touch-only command entry and other games are unsupported. Q has no observed benefit
 for these two single-pointer tasks. All medical and self-harm tasks are excluded.
+
+## Windows alpha
+codex/alpha-windows integrates 1e9428a and 2aae20e at d7d5fc5
+(CI 50009994751). The official PC plugin now emits focus, inhibit and channel
+mask changes for the external monitor. Package version 0.1.0-alpha uses
+BepInEx numeric metadata 0.1.0. Official PC 1.0.1 local reference compile
+and eight Cecil call-site checks passed. Local Release tests 122/122.
+No Windows execution. Keep F10 and physical overrides in the first manual test.
+No mobile files in the package. Shared runtime dependencies stay one-way.
