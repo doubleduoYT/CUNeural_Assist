@@ -68,3 +68,32 @@ codex/phase2 through 8a1b31a. Contract directory matched Navigator 0848038
 byte for byte. Next verify desktop hooks with local references, calibrate
 grab and recoil in Windows and collect ground observations for ledge protection.
 Neither mobile deployment nor a plugin release is authorized.
+## Port verification (supersedes earlier missing references)
+Runtime 8a1b31a passed Actions 50008560633. Navigator 0848038 passed 50008531721.
+Private draft Managed references located. Port v13.2.2 Release compilation passed
+with zero warnings/errors. Release tests 109/109. Common Unity reader now uses
+Body.col, actual force/speed, limb muscle health, item flags, condition, and active
+slot swing multiplier. Port checks enabled compatibility component, binding, stamina
+and nearby matching colliders. Its own scan can lag 120 ms. Reversed controls
+disable corrections. Confirm catch and resource targeting manually. No gameplay run.
+
+## Official PC milestone
+Port cef2950 passed Actions 50008950895. Release 110/110, including shared client
+unload/reload. Both Windows builds compiled with zero warnings/errors. Official PC
+1.0.1 plus BepInEx 5.4.23.6 passed eight static call-site checks. See
+optional/OfficialPC/README.md. Stock offline build only. No Harmony execution,
+Windows gameplay or Android testing. PC support is narrower than the port.
+
+## In-game hand command integration
+PC 04c7d09 passed Actions 50009316103. Release 115/115. Both real Windows
+reference builds passed. No game launched. Supersedes the API-only limitation.
+
+At Full level with auto_hands enabled and keyboard connected, open an empty keypad,
+wait for pointer lockout to expire, press F9 and type your known digits. Backspace
+edits, Enter confirms. F9 or Escape cancels. The counter shows length only.
+Check that each visible button is hit once and that a missed press cancels the
+sequence. The solution is never read. No automatic retry. On standard HandCrankMinigame
+use F9 for up to five seconds of rotation. Check release at stamina 20 or battery
+99.5%, on pointer input, on F10, and when changing games. The distinct HG crank,
+touch-only command entry and other games are unsupported. Q has no observed benefit
+for these two single-pointer tasks. All medical and self-harm tasks are excluded.

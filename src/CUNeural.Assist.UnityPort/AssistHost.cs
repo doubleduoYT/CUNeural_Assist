@@ -32,6 +32,8 @@ namespace CUNeural.Assist.UnityPort
         public string ConfigPath { get; private set; }
         public readonly List<string> Warnings = new List<string>();
 
+        private readonly UnityCommon.HandCommands commands = new UnityCommon.HandCommands();
+        private void OnGUI() => commands.Draw();
         private readonly PortStateReader _reader = new PortStateReader();
         private KeyCode _stopKey = KeyCode.F10;
         private KeyCode _overlayKey = KeyCode.F11;
@@ -125,6 +127,7 @@ namespace CUNeural.Assist.UnityPort
             HandleHotkeys(now);
 
             _reader.Read(Snapshot);
+            commands.Poll(Snapshot, Manager, Hands);
             Backend.RefreshBinds();
             Backend.ProbePlayer(Player);
 
@@ -164,6 +167,7 @@ namespace CUNeural.Assist.UnityPort
         private void SafeRelease()
         {
             Hands.Cancel();
+            commands.Clear();
             try { Backend.ReleaseAll(Time.unscaledTimeAsDouble); }
             catch (Exception e) { Debug.LogError("[CUNeural_Assist] release failed: " + e.Message); }
         }
@@ -178,7 +182,7 @@ namespace CUNeural.Assist.UnityPort
         private void OnDestroy()
         {
             SafeRelease();
-            Manager?.Diagnostics.CloseCsv();
+            Manager?.Dispose();
             if (Instance == this) Instance = null;
         }
     }

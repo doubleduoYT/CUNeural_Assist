@@ -25,7 +25,7 @@ namespace CUNeural.Assist.Core.Modules
     /// ticks them fault-isolated and timed, enforces the locomotion guard and records diagnostics.
     /// The runtime (shared with CUNeural_Navigator when both run) owns the arbiter and the emergency stop.
     /// </summary>
-    public sealed class ModuleManager : IInputClient
+    public sealed class ModuleManager : IInputClient, IDisposable
     {
         public const string AssistClientId = "cuneural_assist";
 
@@ -45,13 +45,22 @@ namespace CUNeural.Assist.Core.Modules
             Runtime = runtime ?? new ArbitrationRuntime();
             _ctx = new ModuleContext(Runtime.Arbiter, Guard);
             _ctx.LocomotionRefused = (id, c) => Diagnostics.Event(_current, "locomotion_guard", id, c, "hold limit");
-            Runtime.Arbiter.PlayerOverrodeAssist += (c, owner) =>
-            {
-                if (!Owns(owner)) return;
-                Diagnostics.For(owner).PlayerOverrides++;
-                Diagnostics.Event(_current, "player_override", owner, c, string.Empty);
-            };
             Runtime.Register(this);
+            Runtime.Arbiter.PlayerOverrodeAssist += OnOverride;
+        }
+
+        private void OnOverride(InputChannel c, string owner)
+        {
+            if (!Owns(owner)) return;
+            Diagnostics.For(owner).PlayerOverrides++;
+            Diagnostics.Event(_current, "player_override", owner, c, string.Empty);
+        }
+
+        public void Dispose()
+        {
+            Runtime.Arbiter.PlayerOverrodeAssist -= OnOverride;
+            Runtime.Unregister(this);
+            Diagnostics.CloseCsv();
         }
 
         public string ClientId => AssistClientId;

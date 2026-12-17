@@ -12,6 +12,61 @@ namespace CUNeural.Assist.Core.Tests
     public class HandsTests
     {
         [Theory]
+        [InlineData(30, 0.4f, true)]
+        [InlineData(20, 0.4f, false)]
+        [InlineData(30, 1, false)]
+        [InlineData(30, float.NaN, false)]
+        public void CrankRequiresChargeAndStamina(float stamina, float charge, bool allowed)
+        {
+            var manager = new ModuleManager(new AssistConfig { Level = AssistLevel.Full });
+            var hands = new AutoHands();
+            manager.Register(hands);
+            var s = Snap.Ok();
+            s.Stamina = stamina;
+            s.ScreenWidth = s.ScreenHeight = 1100;
+            s.Consciousness = 100;
+            s.StrengthSkill = 0;
+            var m = s.Minigame;
+            m.Active = true;
+            m.TypeName = "HandCrankMinigame";
+            m.WindowCenterScreen = new Vec2(550,550);
+            m.HandPos = m.CrankHandle = new Vec2(412,0);
+            m.CrankCharge = charge;
+            hands.StartCrank(0);
+            bool Held() => manager.Tick(s,null).Outputs[(int)InputChannel.Use].Pressed;
+            Assert.Equal(allowed,Held());
+            m.HandClicking = true;
+            Assert.Equal(allowed,Held());
+            s.UnscaledTime = 5;
+            Assert.False(Held());
+            Assert.False(hands.Running);
+        }
+
+        [Fact]
+        public void MissedKeypadClickCancelsInsteadOfRetrying()
+        {
+            var manager = new ModuleManager(new AssistConfig { Level = AssistLevel.Full });
+            var hands = new AutoHands();
+            manager.Register(hands);
+            var s = Snap.Ok();
+            s.ScreenWidth = s.ScreenHeight = 1100;
+            s.Consciousness = 100;
+            s.StrengthSkill = 0;
+            var m = s.Minigame;
+            m.Active = true;
+            m.TypeName = "KeypadMinigame";
+            m.KeypadLength = 0;
+            m.WindowCenterScreen = new Vec2(550,550);
+            hands.EnterPlayerCode("11",new Dictionary<char,Vec2> { ['1'] = Vec2.Zero },0);
+            Assert.True(manager.Tick(s,null).Outputs[(int)InputChannel.Use].Pressed);
+            m.HandClicking = true;
+            manager.Tick(s,null);
+            m.HandClicking = false;
+            Assert.False(manager.Tick(s,null).Outputs[(int)InputChannel.Use].Pressed);
+            Assert.False(hands.Running);
+        }
+
+        [Theory]
         [InlineData(100, 0)]
         [InlineData(65, 3)]
         public void DampedApproach(float consciousness, float strength)

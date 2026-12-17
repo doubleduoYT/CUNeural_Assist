@@ -71,6 +71,19 @@ namespace CUNeural.Assist.Core.Tests
             Assert.False(manager.IsFaulted(fall.Id));
         }
 
+        [Theory]
+        [InlineData(0.5f, false, false)]
+        [InlineData(1f, true, false)]
+        [InlineData(1f, false, true)]
+        public void CompatibilityRangeHonoursStaminaAndControls(float stamina, bool reversed, bool expect)
+        {
+            s.CompatibilityGrabInRange = true;
+            s.Climbables.Clear();
+            s.Stamina = stamina;
+            s.ReversedControls = reversed;
+            Assert.Equal(expect, Tick().Pressed);
+        }
+
         [Fact]
         public void GrabAndRelease()
         {

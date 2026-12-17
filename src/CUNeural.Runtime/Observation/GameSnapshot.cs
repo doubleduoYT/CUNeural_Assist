@@ -52,6 +52,9 @@ namespace CUNeural.Runtime.Observation
         public bool Grounded;
         public bool Climbing;
         public bool FacingRight;
+        public bool ReversedControls;
+        public bool CompatibilityGrabInRange;
+        public float SwingMultiplier = float.NaN;
         public Vec2 Position;
         public Vec2 Velocity;
         /// <summary>World gravity (Physics2D.gravity) times the body's gravity scale.</summary>
@@ -156,6 +159,9 @@ namespace CUNeural.Runtime.Observation
         public Vec2 HandPos;
         public Vec2 HandVelocity;
         public bool HandClicking;
+        public Vec2 CrankHandle;
+        public float CrankCharge = float.NaN;
+        public int KeypadLength = -1;
         public bool CanExit;
         /// <summary>Window centre in screen pixels and UI scale, to map window units ↔ screen.</summary>
         public Vec2 WindowCenterScreen;

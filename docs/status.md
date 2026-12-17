@@ -30,19 +30,14 @@
 | 입력 루프백 테스트 도구 (게임 안에서 실행) | 구현 | 단위(mock), **실게임 미실행** |
 | 물리 예측: 탄도 궤적, 낙하 위험 등급, 잡기 가능 판정, 미니게임 손 모델, PID | 구현 | 단위 |
 | 설정 UI (슬라이더 등) | 미구현 | 현재는 INI 파일과 단축키만 있음 |
-| 정식 PC 1.0.1 입력 백엔드 (BepInEx/Harmony) | 미구현 | 미검증 |
+| 정식 PC 1.0.1 입력 백엔드 (BepInEx/Harmony) | 선택 모듈 | 참조 컴파일 및 IL 검사, 실게임 미검증 |
 | 화면 기반 대체 백엔드 | 미구현 | CUNeural에 재사용할 화면 인식 코드가 없음 |
 | CI | 구현 | Core 테스트만 실행(게임 DLL이 없어 컴파일 검사는 로컬 전용) |
 
-## Phase 2 이후
+## Phase 2 진행 중
 
-FallAssist는 공유 Runtime의 지면 예측과 잡기 가능 판정을 이용한다. 기본 설정은 꺼짐이다. 쿨다운은 추정하며 실제 입력과 착지 결과는 미검증이다.
-
-MiningAssist는 관측한 곡괭이 반동만 보정한다. AutoHands는 사용자가 제공한 키패드 입력과 보정 좌표를 받는 API 단계다. 두 기능 모두 실게임 미검증이다.
-
-LedgeProtection, SmartGrip, AutoBalance, 키패드 외 미니게임 컨트롤러,
-InteractionAssist, TremorCompensation, ToolAssist, MedicalAssist, EnergyAssist, EmergencyAssist,
-InventoryAssist, AdaptiveAssist — **모두 미구현.**
+FallAssist, MiningAssist 및 키패드용 AutoHands와 손 떨림 보정은 모의 테스트를 통과했다.
+Windows 포트 v13.2.2 참조 컴파일 성공. 실게임 미검증. 최신 결과와 한계는 [인수인계](../DEVELOPMENT_HANDOFF.md) 참고.
 
 ## Phase 1에서 발견한 사항
 

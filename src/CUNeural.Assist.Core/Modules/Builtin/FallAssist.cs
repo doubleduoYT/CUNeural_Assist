@@ -42,7 +42,7 @@ namespace CUNeural.Assist.Core.Modules.Builtin
             foreach (var channel in InputChannels.All)
                 if (ctx.IsPlayerLocked(channel)) cancelled = true;
             if (ctx.Now - started >= 0.65) cancelled = true;
-            if (cancelled || !s.Conscious || !s.Standing || s.GameplayUiOpen || s.Minigame.Active ||
+            if (cancelled || s.ReversedControls || !s.Conscious || !s.Standing || s.GameplayUiOpen || s.Minigame.Active ||
                 !(ctx.Strength > 0) || !s.Position.IsFinite || !s.Velocity.IsFinite || !s.Gravity.IsFinite ||
                 !(s.FixedDeltaTime >= 0.001f && s.FixedDeltaTime <= 0.1f) ||
                 !(s.LinearDrag >= 0) || !(s.FeetOffsetY > 0) || !MathUtil.IsFinite(s.FeetOffsetY) ||
@@ -52,9 +52,16 @@ namespace CUNeural.Assist.Core.Modules.Builtin
             if (!Impact.Found) return;
             Risk = FallRiskModel.Assess(Impact.NormalSpeed, s.JumpSpeed,
                 MathUtil.IsFinite(s.MinMuscleHealth) ? s.MinMuscleHealth : 0);
-            if (!Risk.Known || Risk.Tier == FallTier.None || s.Climbables.Count == 0) return;
+            if (!Risk.Known || Risk.Tier == FallTier.None) return;
 
             float ready = cooldown.Remaining(s);
+            if (s.CompatibilityGrabInRange && s.Stamina > 0.5f && ready <= 0)
+            {
+                if (double.IsNaN(started)) started = ctx.Now;
+                ctx.Axis(InputChannel.MoveY, 1, "port climb in range");
+                return;
+            }
+            if (s.Climbables.Count == 0) return;
             float best = Window(s, Impact, ready);
             int steer = 0;
             // Prefer a passive catch. Only steer for a short, observed pre-impact window.

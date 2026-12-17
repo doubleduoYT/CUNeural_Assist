@@ -4,8 +4,8 @@
 진행하지 않는다. 플레이어가 하려는 행동을 정상적인 게임 입력만으로 더 안정적이고 효율적으로 수행하도록
 돕는다. 목적지 이동, 경로 탐색, 자율 탐험은 범위 밖이다(CUNeural_Navigator의 영역).
 
-> **상태** Phase 1 인프라와 Phase 2 낙하·채광·키패드 보조 초안이 있다. 실게임 검증은 아직 없다.
-> 자세한 내용은 [docs/status.md](docs/status.md)를 보라.
+> **상태: Phase 2 개발 중.** FallAssist와 MiningAssist는 기본적으로 꺼져 있다. 실게임 검증은 아직 없다.
+> [개발 인수인계](DEVELOPMENT_HANDOFF.md)와 [구현 상태](docs/status.md)를 참고한다.
 > 비공식 팬 프로젝트이며 원작자와 관련이 없다. **이 저장소에는 게임 파일, 에셋, 디컴파일 코드가 없고,
 > 앞으로도 넣지 않는다.**
 
@@ -17,13 +17,13 @@ Phase 0 조사([docs/phase0-research.md](docs/phase0-research.md)) 결과, 게�
 
 | 설계 문서 | 이 저장소 |
 |---|---|
-| `core/game_state` | `src/CUNeural.Assist.Core/State` (공통 스냅샷 인터페이스) |
-| `core/input_arbitration` | `src/CUNeural.Assist.Core/Input` |
+| `core/game_state` | `src/CUNeural.Runtime/Observation` (공통 스냅샷 인터페이스) |
+| `core/input_arbitration` | `src/CUNeural.Runtime/Input` |
 | `core/module_manager` | `src/CUNeural.Assist.Core/Modules` |
-| `core/risk_analysis`, `core/physics_prediction` | `src/CUNeural.Assist.Core/Physics` |
-| `controllers/pid` | `src/CUNeural.Assist.Core/Controllers` |
+| `core/risk_analysis`, `core/physics_prediction` | `src/CUNeural.Runtime/Physics` |
+| `controllers/pid` | `src/CUNeural.Runtime/Controllers` |
 | `config/` | `src/CUNeural.Assist.Core/Config`, [config/assist.example.ini](config/assist.example.ini) |
-| `diagnostics/` | `src/CUNeural.Assist.Core/Diagnostics`, `src/CUNeural.Assist.Core/Safety` |
+| `diagnostics/` | `src/CUNeural.Assist.Core/Diagnostics`, `src/CUNeural.Runtime/Safety` |
 | `integration/game_adapter`, `input_adapter` | `src/CUNeural.Assist.UnityPort` (모바일 포트용) |
 | `tests/` | `tests/CUNeural.Assist.Core.Tests` (xUnit), `tools/compile-check` |
 | `modules/*` | Phase 2부터 `src/CUNeural.Assist.Core/Modules/...` |
@@ -32,8 +32,7 @@ Phase 0 조사([docs/phase0-research.md](docs/phase0-research.md)) 결과, 게�
   소스를 Unity에서 그대로 컴파일한다.
 - **UnityPort**: 모바일 포트(HGSoft)용 어댑터다. 포트에 이미 있는 가상 입력 계층 `HGInput`을 쓴다.
   Android가 IL2CPP라서 DLL이 아니라 **소스로** 포트 Unity 프로젝트에 넣는다.
-- **정식 PC 1.0.1**: 상태 읽기는 공유할 수 있지만 입력 백엔드(BepInEx + Harmony)가 필요하다.
-  아직 구현하지 않았다.
+- **정식 PC 1.0.1**: [별도 BepInEx 모듈](optional/OfficialPC/README.md)을 사용한다.
 
 ## 빌드와 테스트
 
