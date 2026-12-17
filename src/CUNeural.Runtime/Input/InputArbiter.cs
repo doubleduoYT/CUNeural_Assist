@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Math;
+using CUNeural.Runtime.Math;
 
-namespace CUNeural.Assist.Core.Input
+namespace CUNeural.Runtime.Input
 {
     /// <summary>
     /// Central input arbitration. Modules never touch game input directly: they submit
@@ -60,7 +60,8 @@ namespace CUNeural.Assist.Core.Input
             _pending.RemoveAll(r => r.ModuleId == moduleId);
         }
 
-        public bool IsLocked(InputChannel c, double now) => now < _lockedUntil[(int)c];
+        internal PlayerActivity CurrentPlayer;
+        public bool IsLocked(InputChannel c, double now) => CurrentPlayer?[c] == true || now < _lockedUntil[(int)c];
 
         /// <summary>Resolve pending requests into channel outputs and clear the pending list.</summary>
         /// <param name="now">Unscaled time in seconds.</param>
@@ -85,7 +86,7 @@ namespace CUNeural.Assist.Core.Input
                 foreach (var r in _pending)
                 {
                     int i = (int)r.Channel;
-                    if (now < _lockedUntil[i])
+                    if (player?[r.Channel] == true || now < _lockedUntil[i])
                     {
                         RequestDropped?.Invoke(r, "player lockout");
                         continue;

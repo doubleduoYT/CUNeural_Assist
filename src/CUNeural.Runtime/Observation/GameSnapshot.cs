@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Math;
+using CUNeural.Runtime.Math;
 
-namespace CUNeural.Assist.Core.State
+namespace CUNeural.Runtime.Observation
 {
     /// <summary>
     /// Where a snapshot came from. Mirrors CUNeural's mandatory <c>data_source</c> rule:
@@ -29,6 +29,8 @@ namespace CUNeural.Assist.Core.State
         /// <summary>Game time scale (C:U has speed-up modes).</summary>
         public float TimeScale = 1f;
         public float FixedDeltaTime = 0.02f;
+        /// <summary>Scaled game time (Time.time): the clock of the game's own cooldowns.</summary>
+        public double GameTime;
 
         // ---- validity / global gates ----
         /// <summary>False if the backend could not read the state this frame.</summary>
@@ -59,6 +61,14 @@ namespace CUNeural.Assist.Core.State
         /// <summary>Body.jumpSpeed: unit of the impact damage thresholds.</summary>
         public float JumpSpeed = float.NaN;
         public float MaxSpeed = float.NaN;
+        /// <summary>Body.actualMaxSpeed: horizontal move force is applied only while |vx| is below this.</summary>
+        public float ActualMaxSpeed = float.NaN;
+        /// <summary>Body.actualMoveForce (N) applied per physics step while a direction is held and standing.</summary>
+        public float MoveForce = float.NaN;
+        /// <summary>Body position minus the bottom of its collider (world units, &gt; 0).</summary>
+        public float FeetOffsetY = float.NaN;
+        /// <summary>Lowest limb muscle health (0..100): conservative input to the impact thresholds.</summary>
+        public float MinMuscleHealth = float.NaN;
         public float Stamina = float.NaN;
         public float Energy = float.NaN;
         public float Consciousness = float.NaN;
@@ -81,9 +91,47 @@ namespace CUNeural.Assist.Core.State
 
         // ---- surroundings ----
         public readonly List<ClimbableInfo> Climbables = new List<ClimbableInfo>();
+        /// <summary>Downward ground probes around the body (sorted by offset). Empty if the backend has none.</summary>
+        public readonly List<GroundProbe> GroundProbes = new List<GroundProbe>();
+
+        // ---- held item (active hand) ----
+        public HeldItemInfo ActiveItem = new HeldItemInfo();
+
+        public void RefreshActiveItem()
+        {
+            string id = HandSlot == 0 || HandSlot == 1 ? HeldItemIds[HandSlot] : null;
+            ActiveItem.Present = !string.IsNullOrEmpty(id);
+            ActiveItem.Id = id ?? string.Empty;
+            ActiveItem.Category = string.Empty;
+            ActiveItem.Condition = float.NaN;
+            ActiveItem.AutoAttack = ActiveItem.UsableWithLmb = false;
+        }
 
         // ---- minigame ----
         public MinigameState Minigame = new MinigameState();
+    }
+
+    /// <summary>Result of one downward ray on the ground layer.</summary>
+    public struct GroundProbe
+    {
+        /// <summary>Horizontal offset of the ray from the body position.</summary>
+        public float OffsetX;
+        /// <summary>World y of the hit, NaN if nothing within the probe length.</summary>
+        public float HitY;
+        public Vec2 Normal;
+    }
+
+    /// <summary>Public, read-only facts about the item in the active hand.</summary>
+    public sealed class HeldItemInfo
+    {
+        public bool Present;
+        public string Id = string.Empty;
+        /// <summary>ItemInfo.category, e.g. "tool".</summary>
+        public string Category = string.Empty;
+        /// <summary>Holding attack repeats the action (pickaxe).</summary>
+        public bool AutoAttack;
+        public bool UsableWithLmb;
+        public float Condition = float.NaN;
     }
 
     /// <summary>A climbable (rope/ladder) as the game's grab rule sees it.</summary>

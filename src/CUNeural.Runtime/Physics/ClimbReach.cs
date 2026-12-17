@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Math;
-using CUNeural.Assist.Core.State;
+using CUNeural.Runtime.Math;
+using CUNeural.Runtime.Observation;
 
-namespace CUNeural.Assist.Core.Physics
+namespace CUNeural.Runtime.Physics
 {
     public struct GrabWindow
     {
@@ -81,7 +81,7 @@ namespace CUNeural.Assist.Core.Physics
             target = GameCandidate(p, climbables);
             distance = float.PositiveInfinity;
             if (target == null) return false;
-            if (target.SecondsSinceLastGrab + extraTime <= GameRegrabCooldown) return false;
+            if (!(target.SecondsSinceLastGrab + extraTime > GameRegrabCooldown)) return false;
             distance = DistanceToPolyline(p, target.Path);
             return distance < GameGrabRadius;
         }

@@ -3,11 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using CUNeural.Assist.Core.Config;
-using CUNeural.Assist.Core.Input;
+using CUNeural.Runtime.Input;
 using CUNeural.Assist.Core.Modules;
 using CUNeural.Assist.Core.Modules.Builtin;
-using CUNeural.Assist.Core.Safety;
-using CUNeural.Assist.Core.State;
+using CUNeural.Runtime.Safety;
+using CUNeural.Runtime.Observation;
 using UnityEngine;
 
 namespace CUNeural.Assist.UnityPort
@@ -57,8 +57,12 @@ namespace CUNeural.Assist.UnityPort
             string dir = Path.Combine(Application.persistentDataPath, "CUNeural_Assist");
             ConfigPath = Path.Combine(dir, "assist.ini");
             var cfg = AssistConfig.LoadOrDefault(ConfigPath, Warnings);
-            Manager = new ModuleManager(cfg);
+            // One process-wide runtime: a CUNeural_Navigator client registered on ArbitrationRuntime.Shared
+            // shares this arbiter and emergency stop instead of driving input on its own.
+            Manager = new ModuleManager(cfg, ArbitrationRuntime.Shared);
             Manager.Register(LoopbackTest);
+            if (!cfg.Modules.ContainsKey("fall_assist")) cfg.Module("fall_assist").Enabled = false;
+            Manager.Register(new FallAssist());
             ApplyHotkeyConfig();
             if (!File.Exists(ConfigPath)) SaveConfig();
             if (cfg.DiagnosticsCsv)
@@ -121,7 +125,7 @@ namespace CUNeural.Assist.UnityPort
             Backend.ProbePlayer(Player);
 
             LastFrame = Manager.Tick(Snapshot, Player);
-            if (LastFrame.Inhibited) Backend.ReleaseAll(now);
+            if (LastFrame.GlobalInhibit != InhibitReason.None) Backend.ReleaseAll(now);
             else Backend.Apply(LastFrame.Outputs, now);
         }
 

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Math;
+using CUNeural.Runtime.Math;
 
-namespace CUNeural.Assist.Core.Physics
+namespace CUNeural.Runtime.Physics
 {
     public struct TrajectorySample
     {
@@ -34,6 +34,37 @@ namespace CUNeural.Assist.Core.Physics
             for (int i = 1; i <= steps; i++)
             {
                 v = (v + (gravity + extraAcceleration) * fixedDt) * dragFactor;
+                p = p + v * fixedDt;
+                output.Add(new TrajectorySample { Time = i * fixedDt, Position = p, Velocity = v });
+            }
+        }
+
+        /// <summary>
+        /// Prediction with the game's air control: while standing, Body.FixedUpdate adds
+        /// <paramref name="steerForce"/>·sign each physics step only while the horizontal speed in the held
+        /// direction is below <paramref name="maxSpeed"/>. <paramref name="steer"/> is -1, 0 or +1.
+        /// </summary>
+        public static void PredictSteered(Vec2 position, Vec2 velocity, Vec2 gravity, float linearDrag, float mass,
+                                          float steerForce, float maxSpeed, int steer,
+                                          float fixedDt, float horizon, List<TrajectorySample> output)
+        {
+            if (output == null) throw new ArgumentNullException(nameof(output));
+            if (!(fixedDt > 0f)) throw new ArgumentOutOfRangeException(nameof(fixedDt));
+            output.Clear();
+            int steps = (int)System.Math.Ceiling(horizon / fixedDt);
+            if (steps > 4096) steps = 4096;
+            float ax = (steer != 0 && mass > 0f && MathUtil.IsFinite(steerForce)) ? steerForce / mass : 0f;
+            bool capped = MathUtil.IsFinite(maxSpeed);
+            var p = position;
+            var v = velocity;
+            float dragFactor = linearDrag > 0f ? 1f / (1f + linearDrag * fixedDt) : 1f;
+            output.Add(new TrajectorySample { Time = 0f, Position = p, Velocity = v });
+            for (int i = 1; i <= steps; i++)
+            {
+                var a = gravity;
+                if (steer > 0 && (!capped || v.X < maxSpeed)) a = a + new Vec2(ax, 0f);
+                if (steer < 0 && (!capped || v.X > -maxSpeed)) a = a - new Vec2(ax, 0f);
+                v = (v + a * fixedDt) * dragFactor;
                 p = p + v * fixedDt;
                 output.Add(new TrajectorySample { Time = i * fixedDt, Position = p, Velocity = v });
             }

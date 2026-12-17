@@ -1,7 +1,7 @@
 using CUNeural.Assist.Core.Config;
-using CUNeural.Assist.Core.Input;
-using CUNeural.Assist.Core.Math;
-using CUNeural.Assist.Core.State;
+using CUNeural.Runtime.Input;
+using CUNeural.Runtime.Math;
+using CUNeural.Runtime.Observation;
 
 namespace CUNeural.Assist.Core.Modules
 {
@@ -37,9 +37,13 @@ namespace CUNeural.Assist.Core.Modules
     public sealed class ModuleContext
     {
         private readonly InputArbiter _arbiter;
+        private readonly LocomotionGuard _guard;
         private AssistModule _module;
 
-        internal ModuleContext(InputArbiter arbiter) { _arbiter = arbiter; }
+        internal ModuleContext(InputArbiter arbiter, LocomotionGuard guard) { _arbiter = arbiter; _guard = guard; }
+
+        /// <summary>Raised when the locomotion guard refuses a request (module id, channel).</summary>
+        internal System.Action<string, InputChannel> LocomotionRefused;
 
         internal void Bind(AssistModule module, float strength, AssistLevel level, AssistConfig config, double now)
         {
@@ -61,14 +65,23 @@ namespace CUNeural.Assist.Core.Modules
         /// <summary>Was this channel locked by recent player input?</summary>
         public bool IsPlayerLocked(InputChannel c) => _arbiter.IsLocked(c, Now);
 
+        private bool Guard(InputChannel c, float value)
+        {
+            if (_guard.Allow(_module.Id, c, value, Now)) return true;
+            LocomotionRefused?.Invoke(_module.Id, c);
+            return false;
+        }
+
         public void Axis(InputChannel c, float value, string reason)
         {
+            if (!Guard(c, value)) return;
             _arbiter.Submit(new InputRequest(_module.Id, _module.Priority, c, value, Vec2.Zero, reason));
             SubmittedThisTick++;
         }
 
         public void Button(InputChannel c, bool pressed, string reason)
         {
+            if (!Guard(c, pressed ? 1f : 0f)) return;
             _arbiter.Submit(new InputRequest(_module.Id, _module.Priority, c, pressed ? 1f : 0f, Vec2.Zero, reason));
             SubmittedThisTick++;
         }

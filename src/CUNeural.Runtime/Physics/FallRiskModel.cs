@@ -1,6 +1,6 @@
-using CUNeural.Assist.Core.Math;
+using CUNeural.Runtime.Math;
 
-namespace CUNeural.Assist.Core.Physics
+namespace CUNeural.Runtime.Physics
 {
     public enum FallTier
     {

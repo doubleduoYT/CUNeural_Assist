@@ -1,6 +1,6 @@
 using CUNeural.Assist.Core.Config;
-using CUNeural.Assist.Core.Input;
-using CUNeural.Assist.Core.Math;
+using CUNeural.Runtime.Input;
+using CUNeural.Runtime.Math;
 using CUNeural.Assist.Core.Modules;
 using CUNeural.Assist.Core.Modules.Builtin;
 using Xunit;

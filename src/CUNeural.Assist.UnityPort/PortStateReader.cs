@@ -3,14 +3,15 @@
 // (see docs/phase0-research.md); never writes game state.
 using System;
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Math;
-using CUNeural.Assist.Core.State;
+using CUNeural.Runtime.Input;
+using CUNeural.Runtime.Math;
+using CUNeural.Runtime.Observation;
 using UnityEngine;
 
 namespace CUNeural.Assist.UnityPort
 {
     /// <summary>Fills a <see cref="GameSnapshot"/> from the running game without allocating per frame.</summary>
-    public sealed class PortStateReader
+    public sealed class PortStateReader : IObservationSource
     {
         /// <summary>Only climbables whose AABB is within this distance are copied (cost bound).</summary>
         public float ClimbableScanRadius = 30f;
@@ -21,6 +22,9 @@ namespace CUNeural.Assist.UnityPort
         {
             s.Source = DataSource.Actual;
             s.Frame = Time.frameCount;
+            s.GameTime = Time.timeAsDouble;
+            s.GroundProbes.Clear();
+            s.FeetOffsetY = s.MoveForce = s.ActualMaxSpeed = float.NaN;
             s.UnscaledTime = Time.unscaledTimeAsDouble;
             s.TimeScale = Time.timeScale;
             s.FixedDeltaTime = Time.fixedDeltaTime;
@@ -84,10 +88,31 @@ namespace CUNeural.Assist.UnityPort
             s.HandSlot = body.handSlot;
             s.HeldItemIds[0] = ItemId(body, 0);
             s.HeldItemIds[1] = ItemId(body, 1);
+            s.RefreshActiveItem();
+            s.MoveForce = body.actualMoveForce;
+            s.ActualMaxSpeed = body.actualMaxSpeed;
             s.AimWorld = V(body.targetLookPos);
             s.BodyMoveDir = V(body.moveDir);
             s.PointerScreen = V(HGInput.mousePosition);
 
+            if (!s.Online && !s.Grounded && s.Velocity.Y < 0f)
+            {
+                var collider = rb.GetComponent<Collider2D>();
+                int ground = LayerMask.GetMask("Ground");
+                if (collider != null && collider.enabled && !collider.isTrigger && ground != 0)
+                {
+                    s.FeetOffsetY = rb.position.y - collider.bounds.min.y;
+                    for (int i = -8; i <= 8; ++i)
+                    {
+                        float dx = i * 0.5f;
+                        var hit = Physics2D.Raycast(rb.position + Vector2.right * dx, Vector2.down, 64f, ground);
+                        s.GroundProbes.Add(new GroundProbe {
+                            OffsetX = dx, Normal = V(hit.normal),
+                            HitY = hit.collider != null && !hit.collider.isTrigger ? hit.point.y : float.NaN
+                        });
+                    }
+                }
+            }
             ReadClimbables(s);
             ReadMinigame(s);
 

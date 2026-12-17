@@ -1,8 +1,8 @@
 // CUNeural_Assist — minimal status line and optional debug overlay (IMGUI, no assets).
 using System;
 using System.Text;
-using CUNeural.Assist.Core.Input;
-using CUNeural.Assist.Core.Safety;
+using CUNeural.Runtime.Input;
+using CUNeural.Runtime.Safety;
 using UnityEngine;
 
 namespace CUNeural.Assist.UnityPort

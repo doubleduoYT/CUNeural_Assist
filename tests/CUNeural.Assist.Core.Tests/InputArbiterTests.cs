@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Input;
-using CUNeural.Assist.Core.Math;
+using CUNeural.Runtime.Input;
+using CUNeural.Runtime.Math;
 using Xunit;
 
 namespace CUNeural.Assist.Core.Tests

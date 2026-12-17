@@ -36,7 +36,7 @@
 
 ## Phase 2 이후
 
-FallAssist Core는 위험한 낙하 중 잡기 가능한 거리에서 위 입력만 요청한다. 포트에는 등록하지 않았다. 점프 쿨다운을 모르면 동작하지 않는다. 착지 예측과 실제 잡기 검증은 남아 있다.
+FallAssist는 공유 Runtime의 지면 예측과 잡기 가능 판정을 이용한다. 기본 설정은 꺼짐이다. 쿨다운은 추정하며 실제 입력과 착지 결과는 미검증이다.
 
 LedgeProtection, MiningAssist, SmartGrip, AutoBalance, AutoHands(미니게임별 컨트롤러),
 InteractionAssist, TremorCompensation, ToolAssist, MedicalAssist, EnergyAssist, EmergencyAssist,

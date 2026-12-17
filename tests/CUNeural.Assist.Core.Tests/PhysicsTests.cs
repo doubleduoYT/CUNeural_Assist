@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Controllers;
-using CUNeural.Assist.Core.Math;
-using CUNeural.Assist.Core.Physics;
-using CUNeural.Assist.Core.State;
+using CUNeural.Runtime.Controllers;
+using CUNeural.Runtime.Math;
+using CUNeural.Runtime.Physics;
+using CUNeural.Runtime.Observation;
 using Xunit;
 
 namespace CUNeural.Assist.Core.Tests

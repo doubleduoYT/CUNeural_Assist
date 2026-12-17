@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using CUNeural.Assist.Core.Input;
-using CUNeural.Assist.Core.Safety;
-using CUNeural.Assist.Core.State;
+using CUNeural.Runtime.Input;
+using CUNeural.Runtime.Safety;
+using CUNeural.Runtime.Observation;
 
 namespace CUNeural.Assist.Core.Diagnostics
 {

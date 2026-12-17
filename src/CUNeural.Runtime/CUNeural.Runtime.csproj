@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- CUNeural shared runtime: observation snapshot, input arbitration, safety gate / emergency stop,
+       physics prediction. Shared contract between CUNeural_Assist and CUNeural_Navigator
+       (see contracts/runtime-v1). Depends on nothing but the BCL; never references Assist code.
+       netstandard2.0 + C# 9 so the same sources compile inside Unity 2022.3 (Mono and IL2CPP). -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>CUNeural.Runtime</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

@@ -6,14 +6,14 @@
 //  - never press a key that is already held, and never press while a touch control is in use;
 //  - after giving the pointer back, mirror the hardware mouse so the player's mouse works at once.
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Input;
-using CUNeural.Assist.Core.Math;
+using CUNeural.Runtime.Input;
+using CUNeural.Runtime.Math;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace CUNeural.Assist.UnityPort
 {
-    public sealed class PortInputBackend
+    public sealed class PortInputBackend : IInputBackend
     {
         private const float PointerPassthroughSeconds = 1.6f; // port suppresses the hardware mouse for 1.5 s
 

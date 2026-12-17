@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Input;
-using CUNeural.Assist.Core.Math;
+using CUNeural.Runtime.Input;
+using CUNeural.Runtime.Math;
 using CUNeural.Assist.Core.Modules;
-using CUNeural.Assist.Core.State;
+using CUNeural.Runtime.Observation;
 
 namespace CUNeural.Assist.Core.Tests
 {
@@ -55,5 +55,27 @@ namespace CUNeural.Assist.Core.Tests
 
         public static InputRequest Point(string id, InputPriority p, Vec2 pt) =>
             new InputRequest(id, p, InputChannel.Aim, 1f, pt, "test");
+    }
+}
+
+namespace CUNeural.Assist.Core.Tests
+{
+    /// <summary>Stand-in for another runtime client such as a CUNeural_Navigator controller (mock).</summary>
+    internal sealed class FakeClient : IInputClient
+    {
+        public FakeClient(string id) { ClientId = id; }
+        public string ClientId { get; }
+        public CUNeural.Runtime.Safety.InhibitReason ClientInhibit { get; set; }
+        public Action<GameSnapshot, InputArbiter> OnTick = (s, a) => { };
+        public int Ticks, Suspensions;
+        public bool Throw;
+        public ClientTickResult Tick(GameSnapshot state, InputArbiter arbiter, double now)
+        {
+            Ticks++;
+            if (Throw) throw new InvalidOperationException("client boom");
+            OnTick(state, arbiter);
+            return ClientTickResult.Ok;
+        }
+        public void Suspend() => Suspensions++;
     }
 }

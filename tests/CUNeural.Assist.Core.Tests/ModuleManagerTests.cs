@@ -1,8 +1,8 @@
 using System;
 using CUNeural.Assist.Core.Config;
-using CUNeural.Assist.Core.Input;
+using CUNeural.Runtime.Input;
 using CUNeural.Assist.Core.Modules;
-using CUNeural.Assist.Core.Safety;
+using CUNeural.Runtime.Safety;
 using Xunit;
 
 namespace CUNeural.Assist.Core.Tests

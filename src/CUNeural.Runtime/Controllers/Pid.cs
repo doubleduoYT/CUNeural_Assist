@@ -1,6 +1,6 @@
-using CUNeural.Assist.Core.Math;
+using CUNeural.Runtime.Math;
 
-namespace CUNeural.Assist.Core.Controllers
+namespace CUNeural.Runtime.Controllers
 {
     /// <summary>
     /// Scalar PID with derivative on measurement (no derivative kick on setpoint jumps),
