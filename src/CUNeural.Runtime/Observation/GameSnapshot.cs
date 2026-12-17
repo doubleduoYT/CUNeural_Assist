@@ -159,6 +159,9 @@ namespace CUNeural.Runtime.Observation
         public Vec2 HandPos;
         public Vec2 HandVelocity;
         public bool HandClicking;
+        public Vec2 CrankHandle;
+        public float CrankCharge = float.NaN;
+        public int KeypadLength = -1;
         public bool CanExit;
         /// <summary>Window centre in screen pixels and UI scale, to map window units ↔ screen.</summary>
         public Vec2 WindowCenterScreen;

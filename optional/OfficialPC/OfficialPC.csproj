@@ -11,6 +11,7 @@
     <Compile Include="../../src/CUNeural.Assist.UnityCommon/*.cs" />
     <Reference Include="$(BepCore)/BepInEx.dll" Private="false" />
     <Reference Include="$(BepCore)/0Harmony.dll" Private="false" />
+    <Reference Include="$(CuManagedDir)/Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="$(CuManagedDir)/Assembly-CSharp.dll" Private="false" />
     <Reference Include="$(CuManagedDir)/UnityEngine*.dll" Private="false" />
   </ItemGroup>

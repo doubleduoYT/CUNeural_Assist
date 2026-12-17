@@ -18,7 +18,7 @@ CUNeural DLLs from bin/Release/netstandard2.1 into BepInEx/plugins/CUNeural.
 Load a single Runtime DLL if sharing with another client. Inspect LogOutput.log
 for hook installation. The default config in BepInEx/config/CUNeural_Assist.ini
 leaves fall and mining off. Enable one at a time and restart. F10 toggles the
-shared emergency stop. No other port hotkeys or overlay are installed here.
+shared emergency stop. F9 controls supported minigames at Full level (see DEVELOPMENT_HANDOFF.md).
 
 Run the handoff fall and mining checks. Test rebound keys, pause, focus loss,
 console, rapid F10 during input and disable/reload. Verify physical input remains

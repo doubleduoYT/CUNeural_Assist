@@ -26,6 +26,7 @@
            Text="Set -p:CuManagedDir to the port's Managed folder (must contain Assembly-CSharp.dll)." />
   </Target>
   <ItemGroup Condition="'$(CuManagedDir)' != ''">
+    <Reference Include="$(CuManagedDir)/Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="$(CuManagedDir)/Assembly-CSharp.dll" Private="false" />
     <Reference Include="$(CuManagedDir)/UnityEngine.dll" Private="false" />
     <Reference Include="$(CuManagedDir)/UnityEngine.CoreModule.dll" Private="false" />

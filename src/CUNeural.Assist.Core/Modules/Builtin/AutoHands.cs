@@ -54,6 +54,29 @@ namespace CUNeural.Assist.Core.Modules.Builtin
         }
     }
 
+    internal sealed class CrankTask : IHandTask
+    {
+        public string Game => "HandCrankMinigame";
+        public Vec2 Target { get; private set; }
+        public bool Advance() => false; // any release ends this hold
+
+        public bool Track(GameSnapshot s, bool held)
+        {
+            var m = s.Minigame;
+            if (!(s.Stamina > 20 && m.CrankCharge >= 0 && m.CrankCharge < 0.995f) ||
+                !m.CrankHandle.IsFinite || m.CrankHandle.Magnitude < 1) return false;
+            Target = m.CrankHandle;
+            if (held)
+            {
+                // A short tangential lead keeps the same rotation direction without a timed script.
+                var radial = m.HandPos.Normalized;
+                if (radial.SqrMagnitude < 0.9f) return false;
+                Target = radial * 412 + new Vec2(-radial.Y, radial.X) * 120;
+            }
+            return true;
+        }
+    }
+
     public sealed class AutoHands : AssistModule
     {
         public override string Id => "auto_hands";
@@ -62,15 +85,25 @@ namespace CUNeural.Assist.Core.Modules.Builtin
         private readonly TremorCompensation feedback = new TremorCompensation();
         private IHandTask task;
         private bool sent, observed;
+        private int expected;
         private double deadline;
         public bool Running => task != null;
         public void Cancel()
         {
             task = null;
+            expected = 0;
             sent = observed = false;
             feedback.Reset();
         }
         public override void OnSuspended() => Cancel();
+
+        public void StartCrank(double now)
+        {
+            Cancel();
+            if (double.IsInfinity(now) || double.IsNaN(now)) throw new ArgumentException("Invalid clock");
+            task = new CrankTask();
+            deadline = now + 4;
+        }
 
         public void EnterPlayerCode(string code, IReadOnlyDictionary<char, Vec2> visibleCentres, double now)
         {
@@ -92,11 +125,16 @@ namespace CUNeural.Assist.Core.Modules.Builtin
             foreach (var channel in InputChannels.All)
                 if (ctx.IsPlayerLocked(channel)) { Cancel(); return; }
 
+            var crank = task as CrankTask;
+            if (crank != null && !crank.Track(s, sent && m.HandClicking)) { Cancel(); return; }
+            if (crank == null && m.KeypadLength >= 0 && !sent && m.KeypadLength != expected)
+            { Cancel(); return; }
             // Require the normal press and release observations before advancing, even for repeats.
             if (sent && m.HandClicking) observed = true;
             if (observed && !m.HandClicking)
             {
-                if (!task.Advance()) { Cancel(); return; }
+                expected++;
+                if ((m.KeypadLength >= 0 && m.KeypadLength != expected) || !task.Advance()) { Cancel(); return; }
                 feedback.Reset();
                 sent = observed = false;
                 deadline = ctx.Now + 4;
@@ -105,12 +143,13 @@ namespace CUNeural.Assist.Core.Modules.Builtin
             var screen = MinigameHandModel.WindowToScreen(aim, m.WindowCenterScreen, m.UiScale);
             if (!(screen.X > 0 && screen.Y > 0 && screen.X < s.ScreenWidth && screen.Y < s.ScreenHeight))
             { Cancel(); return; }
-            ctx.Pointer(screen, "keypad alignment");
+            ctx.Pointer(screen, crank == null ? "keypad alignment" : "crank alignment");
+            if (sent && crank != null) ctx.Button(InputChannel.Use, true, "hold crank");
             if (!sent && Vec2.Distance(task.Target, m.HandPos) < 3 && m.HandVelocity.Magnitude < 0.4f)
             {
-                ctx.Button(InputChannel.Use, true, "keypad press");
+                ctx.Button(InputChannel.Use, true, crank == null ? "keypad press" : "grasp crank");
                 sent = true;
-                deadline = ctx.Now + 0.5;
+                deadline = ctx.Now + (crank == null ? 0.5 : 5);
             }
         }
     }

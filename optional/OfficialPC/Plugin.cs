@@ -29,6 +29,8 @@ namespace CUNeural.Assist.OfficialPC
             protected override Vector3 Pointer => Input.mousePosition;
         }
 
+        private readonly HandCommands commands = new HandCommands();
+        private void OnGUI() => commands.Draw();
         private readonly Reader reader = new Reader();
         private readonly GameSnapshot state = new GameSnapshot();
         private readonly PlayerActivity player = new PlayerActivity();
@@ -141,6 +143,7 @@ namespace CUNeural.Assist.OfficialPC
             {
                 if (Input.GetKeyDown(KeyCode.F10)) manager.EmergencyStop.Toggle(Time.unscaledTimeAsDouble,"F10");
                 reader.Read(state);
+                commands.Poll(state, manager, Hands);
                 player.Clear();
                 player[InputChannel.MoveX] = Pressed("left") || Pressed("right");
                 player[InputChannel.MoveY] = Pressed("up") || Pressed("down");
@@ -167,7 +170,7 @@ namespace CUNeural.Assist.OfficialPC
         }
 
         private static bool Pressed(string name) => Input.GetKey(KeyBinds.GetBind(name));
-        private void Release() { frame = -1; click = wasClick = false; Hands.Cancel(); }
+        private void Release() { frame = -1; click = wasClick = false; Hands.Cancel(); commands.Clear(); }
         private void OnDisable() => Release();
         private void OnDestroy() => Shutdown();
         private void Shutdown()

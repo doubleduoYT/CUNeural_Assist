@@ -203,6 +203,14 @@ namespace CUNeural.Assist.UnityCommon
             m.HandPos = V(mb.handPos);
             m.HandVelocity = V(mb.handVelocity);
             m.HandClicking = mb.handClicking;
+            m.CrankCharge = float.NaN;
+            m.KeypadLength = mb.currentMinigame is KeypadMinigame pad ? pad.current?.Length ?? -1 : -1;
+            if (mb.currentMinigame is HandCrankMinigame crank && crank.handle && mb.spawnedMiniGame &&
+                mb.currentItem && mb.currentItem.battery && mb.currentItem.battery.hasBattery)
+            {
+                m.CrankHandle = V(mb.spawnedMiniGame.InverseTransformPoint(crank.handle.position));
+                m.CrankCharge = mb.currentItem.condition;
+            }
             m.CanExit = mb.currentMinigame.CanExit();
             m.WindowCenterScreen = mb.minigameScreen != null ? V((Vector2)mb.minigameScreen.transform.position) : Vec2.Zero;
             m.UiScale = PlayerCamera.uiScale;
