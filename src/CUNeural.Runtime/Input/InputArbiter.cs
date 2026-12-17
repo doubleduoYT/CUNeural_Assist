@@ -113,6 +113,14 @@ namespace CUNeural.Runtime.Input
                 foreach (var r in _pending) RequestDropped?.Invoke(r, "inhibited");
             }
 
+            // A physical correction takes the entire movement group away from live navigation.
+            bool correction = false;
+            for (int i = 0; i <= (int)InputChannel.Jump; i++)
+                if (_output[i].Active && _output[i].Priority < InputPriority.Navigation) correction = true;
+            if (correction)
+                for (int i = 0; i <= (int)InputChannel.Jump; i++)
+                    if (_output[i].Owner == NavigationClient.Owner) _output[i] = default;
+
             _pending.Clear();
             for (int i = 0; i < InputChannels.Count; i++)
                 _lastOwner[i] = _output[i].Active ? _output[i].Owner : null;
