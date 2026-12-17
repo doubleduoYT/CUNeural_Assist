@@ -13,6 +13,17 @@ namespace CUNeural.Assist.Core.Tests
     /// </summary>
     public class RuntimeRegressionTests
     {
+        [Fact]
+        public void UnloadReleasesClientAndAllowsReload()
+        {
+            var runtime = new ArbitrationRuntime();
+            var manager = new ModuleManager(new AssistConfig(), runtime);
+            manager.Dispose();
+            Assert.Empty(runtime.Clients);
+            using var next = new ModuleManager(new AssistConfig(), runtime);
+            Assert.Single(runtime.Clients);
+        }
+
         private static (ArbitrationRuntime rt, ModuleManager mgr, FakeClient nav) TwoClients(AssistLevel level = AssistLevel.Smart)
         {
             var rt = new ArbitrationRuntime();

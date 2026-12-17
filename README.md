@@ -32,8 +32,7 @@ Phase 0 조사([docs/phase0-research.md](docs/phase0-research.md)) 결과, 게�
   소스를 Unity에서 그대로 컴파일한다.
 - **UnityPort**: 모바일 포트(HGSoft)용 어댑터다. 포트에 이미 있는 가상 입력 계층 `HGInput`을 쓴다.
   Android가 IL2CPP라서 DLL이 아니라 **소스로** 포트 Unity 프로젝트에 넣는다.
-- **정식 PC 1.0.1**: 상태 읽기는 공유할 수 있지만 입력 백엔드(BepInEx + Harmony)가 필요하다.
-  아직 구현하지 않았다.
+- **정식 PC 1.0.1**: [별도 BepInEx 모듈](optional/OfficialPC/README.md)을 사용한다.
 
 ## 빌드와 테스트
 

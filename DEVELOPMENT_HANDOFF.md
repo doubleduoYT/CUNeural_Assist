@@ -65,3 +65,10 @@ Body.col, actual force/speed, limb muscle health, item flags, condition, and act
 slot swing multiplier. Port checks enabled compatibility component, binding, stamina
 and nearby matching colliders. Its own scan can lag 120 ms. Reversed controls
 disable corrections. Confirm catch and resource targeting manually. No gameplay run.
+
+## Official PC milestone
+Port cef2950 passed Actions 50008950895. Release 110/110, including shared client
+unload/reload. Both Windows builds compiled with zero warnings/errors. Official PC
+1.0.1 plus BepInEx 5.4.23.6 passed eight static call-site checks. See
+optional/OfficialPC/README.md. Stock offline build only. No Harmony execution,
+Windows gameplay or Android testing. PC support is narrower than the port.

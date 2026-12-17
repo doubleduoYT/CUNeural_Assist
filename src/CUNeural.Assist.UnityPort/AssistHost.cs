@@ -178,7 +178,7 @@ namespace CUNeural.Assist.UnityPort
         private void OnDestroy()
         {
             SafeRelease();
-            Manager?.Diagnostics.CloseCsv();
+            Manager?.Dispose();
             if (Instance == this) Instance = null;
         }
     }
