@@ -3,14 +3,15 @@
 // (see docs/phase0-research.md); never writes game state.
 using System;
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Math;
-using CUNeural.Assist.Core.State;
+using CUNeural.Runtime.Input;
+using CUNeural.Runtime.Math;
+using CUNeural.Runtime.Observation;
 using UnityEngine;
 
 namespace CUNeural.Assist.UnityPort
 {
     /// <summary>Fills a <see cref="GameSnapshot"/> from the running game without allocating per frame.</summary>
-    public sealed class PortStateReader
+    public sealed class PortStateReader : IObservationSource
     {
         /// <summary>Only climbables whose AABB is within this distance are copied (cost bound).</summary>
         public float ClimbableScanRadius = 30f;

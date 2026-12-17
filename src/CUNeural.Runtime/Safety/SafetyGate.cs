@@ -1,15 +1,16 @@
 using System;
-using CUNeural.Assist.Core.Config;
-using CUNeural.Assist.Core.State;
+using CUNeural.Runtime.Observation;
 
-namespace CUNeural.Assist.Core.Safety
+namespace CUNeural.Runtime.Safety
 {
     /// <summary>Reasons all automatic input is released (specification section 8). Flags may combine.</summary>
     [Flags]
     public enum InhibitReason
     {
         None = 0,
+        /// <summary>Client switched off in its own settings (client-level, not global).</summary>
         Disabled = 1 << 0,
+        /// <summary>Assist level Off (client-level, not global).</summary>
         LevelOff = 1 << 1,
         EmergencyStop = 1 << 2,
         StateUnreadable = 1 << 3,
@@ -24,6 +25,8 @@ namespace CUNeural.Assist.Core.Safety
     /// <summary>
     /// Latched emergency stop. Once engaged it stays engaged until the player explicitly
     /// toggles it off again; nothing else (not even a config reload) clears it.
+    /// One instance is shared by every client of an <see cref="CUNeural.Runtime.Input.ArbitrationRuntime"/>,
+    /// so one stop halts Assist and Navigator together.
     /// </summary>
     public sealed class EmergencyStop
     {
@@ -55,14 +58,11 @@ namespace CUNeural.Assist.Core.Safety
 
     public static class SafetyGate
     {
-        /// <summary>Evaluate every global inhibit condition for this frame.</summary>
-        public static InhibitReason Evaluate(GameSnapshot s, AssistConfig cfg, EmergencyStop stop, bool moduleErrorThisFrame)
+        /// <summary>Global inhibit conditions, common to every client.</summary>
+        public static InhibitReason Evaluate(GameSnapshot s, EmergencyStop stop)
         {
             var r = InhibitReason.None;
-            if (cfg == null || !cfg.Enabled) r |= InhibitReason.Disabled;
-            if (cfg != null && cfg.Level == AssistLevel.Off) r |= InhibitReason.LevelOff;
             if (stop != null && stop.Engaged) r |= InhibitReason.EmergencyStop;
-            if (moduleErrorThisFrame) r |= InhibitReason.ModuleError;
             if (s == null || !s.Valid)
             {
                 r |= InhibitReason.StateUnreadable;

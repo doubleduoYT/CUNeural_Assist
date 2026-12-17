@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using CUNeural.Assist.Core.Config;
 using CUNeural.Assist.Core.Diagnostics;
-using CUNeural.Assist.Core.Input;
-using CUNeural.Assist.Core.Safety;
-using CUNeural.Assist.Core.State;
+using CUNeural.Runtime.Input;
+using CUNeural.Runtime.Observation;
+using CUNeural.Runtime.Safety;
 
 namespace CUNeural.Assist.Core.Modules
 {
@@ -13,18 +13,22 @@ namespace CUNeural.Assist.Core.Modules
     public sealed class AssistFrame
     {
         public ChannelOutput[] Outputs;
+        /// <summary>Global inhibit plus Assist's own (disabled / level off).</summary>
         public InhibitReason Inhibit;
+        /// <summary>Global inhibit only: when set, the backend must release every channel.</summary>
+        public InhibitReason GlobalInhibit;
         public bool Inhibited => Inhibit != InhibitReason.None;
     }
 
     /// <summary>
-    /// Owns the modules, the arbiter, the emergency stop and diagnostics, and runs one frame:
-    /// gate → tick eligible modules (fault-isolated, timed) → arbitrate → frame output.
-    /// A backend applies <see cref="AssistFrame.Outputs"/> and must release every channel whose
-    /// output is inactive.
+    /// CUNeural_Assist's client of the shared <see cref="ArbitrationRuntime"/>: owns the modules,
+    /// ticks them fault-isolated and timed, enforces the locomotion guard and records diagnostics.
+    /// The runtime (shared with CUNeural_Navigator when both run) owns the arbiter and the emergency stop.
     /// </summary>
-    public sealed class ModuleManager
+    public sealed class ModuleManager : IInputClient
     {
+        public const string AssistClientId = "cuneural_assist";
+
         private readonly List<AssistModule> _modules = new List<AssistModule>();
         private readonly Dictionary<AssistModule, int> _order = new Dictionary<AssistModule, int>();
         private readonly HashSet<string> _running = new HashSet<string>(StringComparer.Ordinal);
@@ -34,31 +38,57 @@ namespace CUNeural.Assist.Core.Modules
         private readonly Stopwatch _sw = new Stopwatch();
         private GameSnapshot _current;
 
-        public ModuleManager(AssistConfig config)
+        /// <param name="runtime">Shared runtime; null creates a private one (tests, single-client hosts).</param>
+        public ModuleManager(AssistConfig config, ArbitrationRuntime runtime = null)
         {
             Config = config ?? new AssistConfig();
-            Arbiter = new InputArbiter();
-            _ctx = new ModuleContext(Arbiter);
-            Arbiter.PlayerOverrodeAssist += (c, owner) =>
+            Runtime = runtime ?? new ArbitrationRuntime();
+            _ctx = new ModuleContext(Runtime.Arbiter, Guard);
+            _ctx.LocomotionRefused = (id, c) => Diagnostics.Event(_current, "locomotion_guard", id, c, "hold limit");
+            Runtime.Arbiter.PlayerOverrodeAssist += (c, owner) =>
             {
+                if (!Owns(owner)) return;
                 Diagnostics.For(owner).PlayerOverrides++;
                 Diagnostics.Event(_current, "player_override", owner, c, string.Empty);
             };
+            Runtime.Register(this);
         }
 
+        public string ClientId => AssistClientId;
         public AssistConfig Config { get; set; }
-        public InputArbiter Arbiter { get; }
-        public EmergencyStop EmergencyStop { get; } = new EmergencyStop();
+        public ArbitrationRuntime Runtime { get; }
+        public InputArbiter Arbiter => Runtime.Arbiter;
+        public EmergencyStop EmergencyStop => Runtime.EmergencyStop;
         public AssistDiagnostics Diagnostics { get; } = new AssistDiagnostics();
+        public LocomotionGuard Guard { get; } = new LocomotionGuard();
         public IReadOnlyList<AssistModule> Registered => _modules;
+
+        public InhibitReason ClientInhibit
+        {
+            get
+            {
+                var r = InhibitReason.None;
+                if (Config == null || !Config.Enabled) r |= InhibitReason.Disabled;
+                if (Config != null && Config.Level == AssistLevel.Off) r |= InhibitReason.LevelOff;
+                return r;
+            }
+        }
 
         /// <summary>Faults are sticky until <see cref="ClearFault"/> (e.g. from the settings UI).</summary>
         public bool IsFaulted(string id) => _faulted.Contains(id);
         public bool IsRunning(string id) => _running.Contains(id);
 
+        private bool Owns(string moduleId)
+        {
+            foreach (var m in _modules) if (m.Id == moduleId) return true;
+            return false;
+        }
+
         public void Register(AssistModule module)
         {
             if (module == null) throw new ArgumentNullException(nameof(module));
+            if (module.Priority == InputPriority.Navigation)
+                throw new ArgumentException("Navigation priority is reserved for CUNeural_Navigator: " + module.Id);
             foreach (var m in _modules)
                 if (m.Id == module.Id) throw new ArgumentException("duplicate module id " + module.Id);
             _order[module] = _order.Count;
@@ -85,75 +115,74 @@ namespace CUNeural.Assist.Core.Modules
                    && !_faulted.Contains(m.Id);
         }
 
+        /// <summary>
+        /// Run one full runtime frame (all clients of the runtime) and return Assist's view of it.
+        /// Hosts that share the runtime with other clients must call this — or
+        /// <see cref="ArbitrationRuntime.Step"/> — exactly once per frame.
+        /// </summary>
         public AssistFrame Tick(GameSnapshot state, PlayerActivity player)
         {
             _sw.Restart();
             _current = state;
-            Arbiter.PlayerLockoutSeconds = Config.PlayerOverrideLockoutSeconds;
-            double now = state?.UnscaledTime ?? 0;
-
-            var inhibit = SafetyGate.Evaluate(state, Config, EmergencyStop, moduleErrorThisFrame: false);
-            bool faultThisFrame = false;
-
-            if (inhibit == InhibitReason.None)
-            {
-                foreach (var m in _modules)
-                {
-                    if (!IsEligible(m))
-                    {
-                        Suspend(m);
-                        continue;
-                    }
-                    var stats = Diagnostics.For(m.Id);
-                    _ctx.Bind(m, Config.Module(m.Id).Strength, Config.Level, Config, now);
-                    long t0 = _sw.ElapsedTicks;
-                    try
-                    {
-                        m.Tick(state, _ctx);
-                        _running.Add(m.Id);
-                    }
-                    catch (Exception e)
-                    {
-                        faultThisFrame = true;
-                        _faulted.Add(m.Id);
-                        stats.Faults++;
-                        stats.LastFault = e.GetType().Name + ": " + e.Message;
-                        Arbiter.DiscardFrom(m.Id);
-                        Diagnostics.Event(state, "module_fault", m.Id, null, stats.LastFault);
-                        Suspend(m);
-                    }
-                    double us = (_sw.ElapsedTicks - t0) * 1e6 / Stopwatch.Frequency;
-                    stats.Ticks++;
-                    stats.TotalTickMicros += us;
-                    if (us > stats.MaxTickMicros) stats.MaxTickMicros = us;
-                }
-            }
-            else
-            {
-                foreach (var m in _modules) Suspend(m);
-            }
-
-            // A fault releases *all* automatic input this frame (spec 8: module error).
-            if (faultThisFrame)
-            {
-                inhibit |= InhibitReason.ModuleError;
-                foreach (var m in _modules) Suspend(m);
-            }
-
-            _frame.Outputs = Arbiter.Resolve(now, player, inhibit != InhibitReason.None);
-            _frame.Inhibit = inhibit;
-
+            Runtime.Arbiter.PlayerLockoutSeconds = Config.PlayerOverrideLockoutSeconds;
+            var rf = Runtime.Step(state, player);
+            _frame.Outputs = rf.Outputs;
+            _frame.GlobalInhibit = rf.Inhibit;
+            _frame.Inhibit = rf.Inhibit | ClientInhibit;
             foreach (var o in _frame.Outputs)
-                if (o.Active) Diagnostics.For(o.Owner).InterventionFrames++;
-
+                if (o.Active && Owns(o.Owner)) Diagnostics.For(o.Owner).InterventionFrames++;
             _sw.Stop();
-            Diagnostics.RecordFrame(inhibit, _sw.ElapsedTicks * 1e6 / Stopwatch.Frequency);
+            Diagnostics.RecordFrame(_frame.Inhibit, _sw.ElapsedTicks * 1e6 / Stopwatch.Frequency);
             return _frame;
+        }
+
+        ClientTickResult IInputClient.Tick(GameSnapshot state, InputArbiter arbiter, double now)
+        {
+            _current = state;
+            bool faultThisFrame = false;
+            foreach (var m in _modules)
+            {
+                if (!IsEligible(m))
+                {
+                    Suspend(m);
+                    continue;
+                }
+                var stats = Diagnostics.For(m.Id);
+                _ctx.Bind(m, Config.Module(m.Id).Strength, Config.Level, Config, now);
+                long t0 = Stopwatch.GetTimestamp();
+                try
+                {
+                    m.Tick(state, _ctx);
+                    _running.Add(m.Id);
+                }
+                catch (Exception e)
+                {
+                    faultThisFrame = true;
+                    _faulted.Add(m.Id);
+                    stats.Faults++;
+                    stats.LastFault = e.GetType().Name + ": " + e.Message;
+                    arbiter.DiscardFrom(m.Id);
+                    Diagnostics.Event(state, "module_fault", m.Id, null, stats.LastFault);
+                    Suspend(m);
+                }
+                double us = (Stopwatch.GetTimestamp() - t0) * 1e6 / Stopwatch.Frequency;
+                stats.Ticks++;
+                stats.TotalTickMicros += us;
+                if (us > stats.MaxTickMicros) stats.MaxTickMicros = us;
+            }
+            // A fault releases *all* automatic input this frame (spec 8: module error).
+            return faultThisFrame ? ClientTickResult.Fault : ClientTickResult.Ok;
+        }
+
+        void IInputClient.Suspend()
+        {
+            foreach (var m in _modules) Suspend(m);
         }
 
         private void Suspend(AssistModule m)
         {
             if (!_running.Remove(m.Id)) return;
+            Guard.Reset(m.Id);
             try { m.OnSuspended(); }
             catch (Exception e)
             {

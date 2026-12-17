@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Math;
-using CUNeural.Assist.Core.State;
+using CUNeural.Runtime.Math;
+using CUNeural.Runtime.Observation;
 
-namespace CUNeural.Assist.Core.Physics
+namespace CUNeural.Runtime.Physics
 {
     public struct GrabWindow
     {

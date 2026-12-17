@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Math;
+using CUNeural.Runtime.Math;
 
-namespace CUNeural.Assist.Core.Physics
+namespace CUNeural.Runtime.Physics
 {
     public struct TrajectorySample
     {

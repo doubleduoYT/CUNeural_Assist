@@ -1,6 +1,6 @@
 using System;
 
-namespace CUNeural.Assist.Core.Math
+namespace CUNeural.Runtime.Math
 {
     /// <summary>Minimal 2D vector so the core does not depend on UnityEngine.</summary>
     public readonly struct Vec2 : IEquatable<Vec2>

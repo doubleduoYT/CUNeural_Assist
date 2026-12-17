@@ -11,6 +11,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/CUNeural.Runtime/CUNeural.Runtime.csproj" />
     <ProjectReference Include="../../src/CUNeural.Assist.Core/CUNeural.Assist.Core.csproj" />
   </ItemGroup>
 </Project>

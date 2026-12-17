@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Math;
+using CUNeural.Runtime.Math;
 
-namespace CUNeural.Assist.Core.State
+namespace CUNeural.Runtime.Observation
 {
     /// <summary>
     /// Where a snapshot came from. Mirrors CUNeural's mandatory <c>data_source</c> rule:

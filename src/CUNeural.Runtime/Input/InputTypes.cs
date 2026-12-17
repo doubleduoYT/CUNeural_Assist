@@ -1,7 +1,7 @@
 using System;
-using CUNeural.Assist.Core.Math;
+using CUNeural.Runtime.Math;
 
-namespace CUNeural.Assist.Core.Input
+namespace CUNeural.Runtime.Input
 {
     /// <summary>
     /// Independent input channels. They map onto the game's real controls
@@ -45,7 +45,10 @@ namespace CUNeural.Assist.Core.Input
 
     /// <summary>
     /// Arbitration priority; lower value wins. Order follows the specification:
-    /// player/emergency stop > survival > minigame/interaction > physical assistance > efficiency.
+    /// player/emergency stop > survival > minigame/interaction > physical assistance > navigation > efficiency.
+    /// <see cref="Navigation"/> is reserved for CUNeural_Navigator clients: CUNeural_Assist modules are
+    /// refused at registration if they declare it (destination movement is out of Assist's scope), and a
+    /// Survival or Physical request from Assist always overrides Navigator input.
     /// </summary>
     public enum InputPriority
     {
@@ -54,7 +57,8 @@ namespace CUNeural.Assist.Core.Input
         Survival = 1,
         Interaction = 2,
         Physical = 3,
-        Efficiency = 4,
+        Navigation = 4,
+        Efficiency = 5,
     }
 
     /// <summary>One module's request for one channel for the current frame only.</summary>

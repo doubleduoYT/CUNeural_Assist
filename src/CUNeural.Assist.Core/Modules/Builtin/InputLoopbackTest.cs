@@ -1,6 +1,6 @@
 using CUNeural.Assist.Core.Config;
-using CUNeural.Assist.Core.Input;
-using CUNeural.Assist.Core.State;
+using CUNeural.Runtime.Input;
+using CUNeural.Runtime.Observation;
 
 namespace CUNeural.Assist.Core.Modules.Builtin
 {

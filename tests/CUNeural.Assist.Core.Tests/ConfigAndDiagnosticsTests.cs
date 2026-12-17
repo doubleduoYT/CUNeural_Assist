@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using System.IO;
 using CUNeural.Assist.Core.Config;
 using CUNeural.Assist.Core.Diagnostics;
-using CUNeural.Assist.Core.Input;
-using CUNeural.Assist.Core.State;
+using CUNeural.Runtime.Input;
+using CUNeural.Runtime.Observation;
 using Xunit;
 
 namespace CUNeural.Assist.Core.Tests

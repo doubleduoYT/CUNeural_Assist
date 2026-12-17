@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using CUNeural.Assist.Core.Math;
+using CUNeural.Runtime.Math;
 
-namespace CUNeural.Assist.Core.Input
+namespace CUNeural.Runtime.Input
 {
     /// <summary>
     /// Central input arbitration. Modules never touch game input directly: they submit
