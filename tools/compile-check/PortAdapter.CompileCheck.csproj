@@ -18,6 +18,7 @@
   <ItemGroup>
     <Compile Include="../../src/CUNeural.Runtime/**/*.cs" Exclude="../../src/**/obj/**;../../src/**/bin/**" />
     <Compile Include="../../src/CUNeural.Assist.Core/**/*.cs" Exclude="../../src/**/obj/**;../../src/**/bin/**" />
+    <Compile Include="../../src/CUNeural.Assist.UnityCommon/*.cs" />
     <Compile Include="../../src/CUNeural.Assist.UnityPort/**/*.cs" Exclude="../../src/**/obj/**;../../src/**/bin/**" />
   </ItemGroup>
   <Target Name="CheckManagedDir" BeforeTargets="ResolveAssemblyReferences">

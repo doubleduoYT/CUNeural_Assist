@@ -56,3 +56,12 @@ Navigator codex/runtime-v1 at 0848038 passed 19/19 Python tests (17 baseline).
 Identical CSV cases exercise priority ties, manual lockouts, stop, online and
 steered velocity. Python is offline only. Shared in-process clients must load one
 Runtime assembly. No live Navigator transport, real compilation or in-game test.
+
+## Port verification (supersedes earlier missing references)
+Runtime 8a1b31a passed Actions 50008560633. Navigator 0848038 passed 50008531721.
+Private draft Managed references located. Port v13.2.2 Release compilation passed
+with zero warnings/errors. Release tests 109/109. Common Unity reader now uses
+Body.col, actual force/speed, limb muscle health, item flags, condition, and active
+slot swing multiplier. Port checks enabled compatibility component, binding, stamina
+and nearby matching colliders. Its own scan can lag 120 ms. Reversed controls
+disable corrections. Confirm catch and resource targeting manually. No gameplay run.

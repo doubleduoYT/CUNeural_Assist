@@ -5,8 +5,10 @@
 
 ## 1. 소스 복사
 
-포트 Unity 프로젝트에 다음 두 폴더를 복사한다(예: `Assets/Scripts/CUNeuralAssist/`).
+포트 Unity 프로젝트에 다음 네 폴더를 복사한다(예: `Assets/Scripts/CUNeuralAssist/`).
 
+- `src/CUNeural.Runtime/` 의 .cs 파일 (bin, obj 제외)
+- `src/CUNeural.Assist.UnityCommon/` 의 .cs 파일
 - `src/CUNeural.Assist.Core/` 의 `.cs` 파일 전체(`bin/`, `obj/`, `.csproj` 제외)
 - `src/CUNeural.Assist.UnityPort/` 의 `.cs` 파일 전체
 

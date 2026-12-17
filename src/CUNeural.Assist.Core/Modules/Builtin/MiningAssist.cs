@@ -33,9 +33,9 @@ namespace CUNeural.Assist.Core.Modules.Builtin
 
         public override void Tick(GameSnapshot s, ModuleContext ctx)
         {
-            // Unit multiplier predicts direction only. Measured velocity governs braking.
-            float recoil = RecoilX(s.ActiveItem.Id, s.AimWorld - s.Position, s.Mass, 1);
-            if (!s.Grounded || !s.Standing || !s.Conscious || s.Climbing || s.GameplayUiOpen ||
+            // Use the observed swing multiplier when available. Velocity governs braking.
+            float recoil = RecoilX(s.ActiveItem.Id, s.AimWorld - s.Position, s.Mass, float.IsNaN(s.SwingMultiplier) ? 1 : s.SwingMultiplier);
+            if (s.ReversedControls || !s.Grounded || !s.Standing || !s.Conscious || s.Climbing || s.GameplayUiOpen ||
                 s.Minigame.Active || !s.ActiveItem.Present || !MathUtil.IsFinite(recoil) ||
                 !MathUtil.IsFinite(s.AttackCooldown) || !s.Velocity.IsFinite ||
                 !s.PointerScreen.IsFinite || !(s.MoveForce > 0) || !(s.FixedDeltaTime > 0) ||

@@ -40,6 +40,19 @@ namespace CUNeural.Assist.Core.Tests
         private ChannelOutput Tick(InputChannel channel = InputChannel.MoveY) =>
             manager.Tick(s, player).Outputs[(int)channel];
 
+        [Theory]
+        [InlineData(0.5f, false, false)]
+        [InlineData(1f, true, false)]
+        [InlineData(1f, false, true)]
+        public void CompatibilityRangeHonoursStaminaAndControls(float stamina, bool reversed, bool expect)
+        {
+            s.CompatibilityGrabInRange = true;
+            s.Climbables.Clear();
+            s.Stamina = stamina;
+            s.ReversedControls = reversed;
+            Assert.Equal(expect, Tick().Pressed);
+        }
+
         [Fact]
         public void GrabAndRelease()
         {

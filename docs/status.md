@@ -34,11 +34,10 @@
 | 화면 기반 대체 백엔드 | 미구현 | CUNeural에 재사용할 화면 인식 코드가 없음 |
 | CI | 구현 | Core 테스트만 실행(게임 DLL이 없어 컴파일 검사는 로컬 전용) |
 
-## Phase 2 이후: 미착수
+## Phase 2 진행 중
 
-FallAssist, LedgeProtection, MiningAssist, SmartGrip, AutoBalance, AutoHands(미니게임별 컨트롤러),
-InteractionAssist, TremorCompensation, ToolAssist, MedicalAssist, EnergyAssist, EmergencyAssist,
-InventoryAssist, AdaptiveAssist — **모두 미구현.**
+FallAssist, MiningAssist 및 키패드용 AutoHands와 손 떨림 보정은 모의 테스트를 통과했다.
+Windows 포트 v13.2.2 참조 컴파일 성공. 실게임 미검증. 최신 결과와 한계는 [인수인계](../DEVELOPMENT_HANDOFF.md) 참고.
 
 ## Phase 1에서 발견한 사항
 

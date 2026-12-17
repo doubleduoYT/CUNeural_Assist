@@ -52,6 +52,9 @@ namespace CUNeural.Runtime.Observation
         public bool Grounded;
         public bool Climbing;
         public bool FacingRight;
+        public bool ReversedControls;
+        public bool CompatibilityGrabInRange;
+        public float SwingMultiplier = float.NaN;
         public Vec2 Position;
         public Vec2 Velocity;
         /// <summary>World gravity (Physics2D.gravity) times the body's gravity scale.</summary>
