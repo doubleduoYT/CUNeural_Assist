@@ -44,3 +44,8 @@ One active pointer. No benefit verified for Q on keypad. All other games exclude
 Feedback adapts damping to observed consciousness and strength with bounded bias.
 Test repeated digits, click latency, layout changes, tremor and override offline.
 Press observations cannot prove that the keypad accepted a digit. No real build/run.
+
+## Optional ownership milestone
+Hands 5247044 passed Actions 50008220727. Release 104/104. Optional bridge builds
+separately and tests use fake flag writers. See optional/HGInputOwnership for integration.
+The port is unchanged. No live interception, real assembly build or gameplay test.
