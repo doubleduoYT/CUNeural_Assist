@@ -49,3 +49,10 @@ Press observations cannot prove that the keypad accepted a digit. No real build/
 Hands 5247044 passed Actions 50008220727. Release 104/104. Optional bridge builds
 separately and tests use fake flag writers. See optional/HGInputOwnership for integration.
 The port is unchanged. No live interception, real assembly build or gameplay test.
+
+## Runtime v1
+Optional ownership 2e1a0a8 passed Actions 50008374889. Release 106/106.
+Navigator codex/runtime-v1 at 0848038 passed 19/19 Python tests (17 baseline).
+Identical CSV cases exercise priority ties, manual lockouts, stop, online and
+steered velocity. Python is offline only. Shared in-process clients must load one
+Runtime assembly. No live Navigator transport, real compilation or in-game test.
