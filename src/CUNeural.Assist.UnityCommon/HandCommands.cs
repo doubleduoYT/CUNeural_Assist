@@ -32,7 +32,10 @@ namespace CUNeural.Assist.UnityCommon
             if (Input.GetKeyDown(KeyCode.F9))
             {
                 if (hands.Running || digits != null) { hands.Cancel(); digits = null; return; }
+                if (game is LockpingMinigame && s.Minigame.HasPick)
+                    hands.HoldPick(s.Minigame.HandPos,s.UnscaledTime);
                 if (game is HandCrankMinigame) hands.StartCrank(s.UnscaledTime);
+                if (s.Minigame.TypeName == "HGHandCrankMinigame") hands.StartCrank(s.UnscaledTime,true);
                 if (game is KeypadMinigame && s.Minigame.KeypadLength == 0) digits = "";
                 return;
             }

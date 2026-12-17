@@ -12,11 +12,54 @@ namespace CUNeural.Assist.Core.Tests
     public class HandsTests
     {
         [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void PlayerSelectedLockAngleStopsOnResistance(bool equipped)
+        {
+            using var manager = new ModuleManager(new AssistConfig { Level = AssistLevel.Full });
+            var hands = new AutoHands();
+            manager.Register(hands);
+            var s = Snap.Ok();
+            s.ScreenWidth = s.ScreenHeight = 1100;
+            s.Consciousness = 100;
+            s.StrengthSkill = 0;
+            var m = s.Minigame;
+            m.Active = true;
+            m.TypeName = "LockpingMinigame";
+            m.HasPick = equipped;
+            m.LockProgress = 0;
+            m.HandPos = new Vec2(0,221);
+            m.WindowCenterScreen = new Vec2(550,550);
+            hands.HoldPick(m.HandPos,0);
+            bool Press() => manager.Tick(s,null).Outputs[(int)InputChannel.Use].Pressed;
+            Assert.Equal(equipped,Press());
+            m.HandClicking = true;
+            s.GameTime = 0.04;
+            m.LockProgress = 0.03f;
+            Assert.Equal(equipped,Press());
+            s.GameTime = 0.18;
+            Assert.False(Press());
+            Assert.False(hands.Running);
+        }
+
+        [Fact]
+        public void LanguagesAndStrengthRoundTrip()
+        {
+            var cfg = new AssistConfig { Language = "ko" };
+            cfg.Module("tremor").Strength = 0.62f;
+            var loaded = AssistConfig.FromIni(cfg.ToIni());
+            Assert.Equal("ko",loaded.Language);
+            Assert.Equal(0.62f,loaded.Module("tremor").Strength);
+        }
+
+        [Theory]
         [InlineData(30, 0.4f, true)]
         [InlineData(20, 0.4f, false)]
         [InlineData(30, 1, false)]
         [InlineData(30, float.NaN, false)]
-        public void CrankRequiresChargeAndStamina(float stamina, float charge, bool allowed)
+        [InlineData(30, 0.4f, true, true)]
+        [InlineData(30, float.NaN, false, true)]
+        public void CrankRequiresChargeAndStamina(float stamina, float charge, bool allowed, bool port = false)
         {
             var manager = new ModuleManager(new AssistConfig { Level = AssistLevel.Full });
             var hands = new AutoHands();
@@ -28,11 +71,11 @@ namespace CUNeural.Assist.Core.Tests
             s.StrengthSkill = 0;
             var m = s.Minigame;
             m.Active = true;
-            m.TypeName = "HandCrankMinigame";
+            m.TypeName = port ? "HGHandCrankMinigame" : "HandCrankMinigame";
             m.WindowCenterScreen = new Vec2(550,550);
-            m.HandPos = m.CrankHandle = new Vec2(412,0);
+            m.HandPos = m.CrankHandle = new Vec2(port ? 160 : 412,0);
             m.CrankCharge = charge;
-            hands.StartCrank(0);
+            hands.StartCrank(0,port);
             bool Held() => manager.Tick(s,null).Outputs[(int)InputChannel.Use].Pressed;
             Assert.Equal(allowed,Held());
             m.HandClicking = true;

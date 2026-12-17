@@ -13,6 +13,8 @@ namespace CUNeural.Assist.Core.Modules.Builtin
         private float previousCooldown, previousSpeed;
         private double until, pendingUntil;
         private float pendingKick;
+        private float brakeScale = 1;
+        private int lastBrake;
         private bool previousTerrain;
         private int direction;
         private Vec2 pointer;
@@ -33,6 +35,7 @@ namespace CUNeural.Assist.Core.Modules.Builtin
             tool = null;
             pendingKick = 0;
             previousTerrain = false;
+            lastBrake = 0; brakeScale = 1;
         }
 
         public override void Tick(GameSnapshot s, ModuleContext ctx)
@@ -67,14 +70,23 @@ namespace CUNeural.Assist.Core.Modules.Builtin
             previousTerrain = s.TerrainStrike;
             tool = s.ActiveItem.Id;
             previousCooldown = s.AttackCooldown;
-            previousSpeed = vx;
+
             // Release before one more force step could reverse motion. Never chase position.
-            float stop = Math.Max(0.2f, s.MoveForce / s.Mass * s.FixedDeltaTime);
+            float step = s.MoveForce / s.Mass * s.FixedDeltaTime;
+            if (lastBrake != 0 && step > 0 && vx != previousSpeed)
+            {
+                float response = (vx - previousSpeed) * lastBrake / step;
+                if (response > 0) brakeScale += 0.25f * (Math.Min(3, response) - brakeScale);
+            }
+            lastBrake = 0;
+            float stop = Math.Max(0.2f, step * Math.Max(1,brakeScale));
+            previousSpeed = vx;
             if (direction == 0 || ctx.Now >= until || -vx * direction <= stop ||
                 recoil * direction >= 0)
                 direction = 0;
             else
             {
+                lastBrake = direction;
                 ctx.Axis(InputChannel.MoveX, direction, "pickaxe recoil");
                 if (Vec2.Distance(pointer, s.PointerScreen) > 2 && pointer.X > 0 && pointer.Y > 0 &&
                     pointer.X < s.ScreenWidth && pointer.Y < s.ScreenHeight)

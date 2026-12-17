@@ -138,6 +138,23 @@ namespace CUNeural.Assist.Core.Tests
             Assert.False(Tick().Active);
         }
 
+        [Theory]
+        [InlineData(0,100,100)]
+        [InlineData(100,5,100)]
+        [InlineData(100,100,5)]
+        public void LimitedCapacityAvoidsSpeculativeSteering(float stamina,float muscle,float consciousness)
+        {
+            s.Stamina = stamina;
+            s.MinMuscleHealth = muscle;
+            s.Consciousness = consciousness;
+            s.Mass = 1;
+            s.MoveForce = 10;
+            s.ActualMaxSpeed = 3;
+            s.Climbables.Clear();
+            Rope(-1.3f);
+            Assert.False(Tick(InputChannel.MoveX).Active);
+        }
+
         [Fact]
         public void SteerOnlyWhenNecessary()
         {

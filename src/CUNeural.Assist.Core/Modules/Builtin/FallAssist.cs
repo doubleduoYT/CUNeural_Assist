@@ -65,15 +65,20 @@ namespace CUNeural.Assist.Core.Modules.Builtin
             float best = Window(s, Impact, ready);
             int steer = 0;
             // Prefer a passive catch. Only steer for a short, observed pre-impact window.
-            if (float.IsInfinity(best) && s.Mass > 0 && s.MoveForce > 0 && s.ActualMaxSpeed > 0 &&
+            float Capacity(float value) => MathUtil.IsFinite(value) ? MathUtil.Clamp01(value / 50) :
+                (s.Source == DataSource.Actual ? 0 : 1);
+            float fitness = System.Math.Min(Capacity(s.Consciousness),
+                System.Math.Min(Capacity(s.MinMuscleHealth),Capacity(s.Stamina)));
+            float reachTime = 0.4f * ctx.Strength * fitness;
+            if (float.IsInfinity(best) && reachTime > 0 && s.Mass > 0 && s.MoveForce > 0 && s.ActualMaxSpeed > 0 &&
                 MathUtil.IsFinite(s.Mass) && MathUtil.IsFinite(s.MoveForce) && MathUtil.IsFinite(s.ActualMaxSpeed))
             {
                 for (int dir = -1; dir <= 1; dir += 2)
                 {
                     var hit = Predict(s, dir);
-                    if (!hit.Found || hit.NormalSpeed > Impact.NormalSpeed + 0.1f) continue;
+                    if (!hit.Found || hit.Normal.Y < 0.65f || hit.NormalSpeed > Impact.NormalSpeed + 0.1f) continue;
                     float time = Window(s, hit, ready);
-                    if (time < best) { best = time; steer = dir; }
+                    if (time <= reachTime && time + 2 * s.FixedDeltaTime < hit.Time && time < best) { best = time; steer = dir; }
                 }
             }
             if (best > 0.4f || (steer == 0 && best > 2 * s.FixedDeltaTime)) return;

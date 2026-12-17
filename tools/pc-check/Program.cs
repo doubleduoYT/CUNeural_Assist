@@ -24,6 +24,7 @@ void Check(string type, string name, params string[] required)
         if (!found.Contains(r)) throw new InvalidOperationException(name + " missing " + r);
     Console.WriteLine($"{type}.{name} verified {required.Length} input patterns");
 }
-Check("PlayerCamera","HandleInput","get_mousePosition","GetKey/up","GetKey/left","GetKey/right");
+Check("PlayerCamera","HandleInput","get_mousePosition","GetKey/up","GetKey/left","GetKey/right","GetKey/down","GetKeyDown/jump","GetKey/jump","GetKeyUp/jump");
+Check("PlayerCamera","HandleAttacks","GetKey/attack","GetKeyDown/attack");
 Check("MinigameBase","GetMousePos","get_mousePosition");
 Check("MinigameBase","UpdateHandVisuals","GetKey/attack","GetKeyDown/attack","GetKeyUp/attack");

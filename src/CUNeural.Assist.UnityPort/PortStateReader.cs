@@ -10,6 +10,23 @@ namespace CUNeural.Assist.UnityPort
         protected override bool ChatOpen => HGCommandChatOverlay.PopupOpen;
         protected override Vector3 Pointer => HGInput.mousePosition;
 
+        protected override void ReadMinigame(CUNeural.Runtime.Observation.GameSnapshot s)
+        {
+            base.ReadMinigame(s);
+            var mb = MinigameBase.main;
+            if (!s.Minigame.Active || !(mb.currentMinigame is HGHandCrankMinigame) || !mb.spawnedMiniGame) return;
+            // The port crank is centred. Only use the visible battery percentage.
+            var label = mb.spawnedMiniGame.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+            if (!label || !label.isActiveAndEnabled) return;
+            string text = label.text;
+            if (text != null && text.StartsWith("BATTERY ") && text.EndsWith("%") && text.Length > 9 &&
+                int.TryParse(text.Substring(8,text.Length - 9),out int charge) && charge >= 0 && charge <= 100)
+            {
+                s.Minigame.CrankCharge = charge / 100f;
+                s.Minigame.CrankHandle = new CUNeural.Runtime.Math.Vec2(160,0);
+            }
+        }
+
         private readonly Collider2D[] nearby = new Collider2D[64];
 
         protected override bool CompatibilityGrab(Body body)

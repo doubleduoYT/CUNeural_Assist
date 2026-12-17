@@ -106,3 +106,46 @@ Final local checks passed on both Windows reference sets (zero warnings/errors)
 and the eight offline PC hook patterns. No Windows gameplay, Android build or
 live ownership migration was tested. Next run the offline gameplay matrix above.
 For current HEAD CI see the tests workflow filtered to codex/phase2 on GitHub.
+
+## Live alpha for PC, codex/live-alpha
+Started from 401adf1 and Navigator b6937d1, preserving prior branches.
+Shared PC integration ba49833 passed Actions 50022325054. Navigator integration
+80a3eba passed 50022330421. No outstanding PR found. No release or training.
+
+The PC host patches four scoped methods and checks the 1.0.1 MVID. Both products
+use it. Assist.enabled selects the local modules. Navigator is the only route
+controller and submits keys to the shared arbiter. The resolved movement group
+yields to a higher priority physical correction. F10 is shared. F8 suspends
+assistance while editing levels, locale, toggles and strength. F7 records a local
+CSV for tools/alpha/Validate.html. The desktop validation page was tested with
+134 Wine samples in headless Chromium, including a terminal stop with no owner.
+No private launcher or game material belongs in the packages.
+
+Phase 3/4 alpha scope includes hand damping with measured residual adaptation,
+explicit player-selected pick angle with release on stalled visible progress,
+standard crank, visible battery HG crank and keypad. No hidden answers, consumables,
+medical or self-harm automation. Fall steering is reduced by low stamina, injuries,
+consciousness or strength and rejects steep or late landing approaches. Mining
+adapts braking to observed speed response. Tests and simulations cannot establish
+live catch rate or safety of tool use. Preserve backups and validate before use.
+
+Verified Windows reference builds on PC and mobile with no compiler warnings.
+14 PC input patterns verified. Wine 10 with Xvfb, BepInEx x64 5.4.23.6 and
+HideManagerGameObject=true reached an actual generated world. A temporary launcher
+in an isolated profile skipped the startup menu and requested a normal new run.
+Assist alone observed the player. Navigator alone arrived on one route. Two combined
+runs reached six targets (walk and crawl). Cancel, pause, unreachable and stop
+passed on the later combined and standalone Navigator trials. A preliminary world
+had no cancellation target. Graphical Windows input, live hand/mining/fall actions,
+localization rendering, Android and later game versions remain unverified.
+Test instructions and loader options are in tools/alpha/README.txt. Build the PC
+project and Navigator in Release, then run python tools/alpha/package.py with
+the Navigator checkout and local output directory. The standalone installer
+was tested with PowerShell 7 on Linux using a local loader ZIP, including refusal
+of an existing install. The Windows shell and online download remain untested.
+
+Final regression run passed 144 Assist cases and 42 Navigator cases including Mono
+parity. Navigator 617725d passed 50023647052. An additional combined run reached
+three more destinations. Cancellation and unreachable passed, no suitable target
+was available for the stop and pause cases on that terrain. Treat skipped cases
+as missing evidence. See the current branch push workflow for the latest CI.

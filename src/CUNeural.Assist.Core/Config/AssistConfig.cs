@@ -47,6 +47,7 @@ namespace CUNeural.Assist.Core.Config
         public bool AllowIrreversibleProcedures;
         /// <summary>Write diagnostic events to CSV in the local data folder.</summary>
         public bool DiagnosticsCsv;
+        public string Language = "auto";
 
         private readonly Dictionary<string, ModuleSettings> _modules = new Dictionary<string, ModuleSettings>(StringComparer.Ordinal);
 
@@ -71,6 +72,7 @@ namespace CUNeural.Assist.Core.Config
             sb.AppendLine("[global]");
             sb.AppendLine("enabled=" + B(Enabled));
             sb.AppendLine("level=" + Level);
+            sb.AppendLine("language=" + Language);
             sb.AppendLine("override_lockout_seconds=" + F(PlayerOverrideLockoutSeconds));
             sb.AppendLine("emergency_stop_key=" + EmergencyStopKey);
             sb.AppendLine("debug_overlay_key=" + DebugOverlayKey);
@@ -151,6 +153,7 @@ namespace CUNeural.Assist.Core.Config
             switch (key)
             {
                 case "enabled": Enabled = ParseBool(val, Enabled, lineNo, w); break;
+                case "language": Language = val == "ko" || val == "en" ? val : "auto"; break;
                 case "level":
                     if (Enum.TryParse(val, true, out AssistLevel lvl) && Enum.IsDefined(typeof(AssistLevel), lvl)) Level = lvl;
                     else Warn(w, lineNo, "invalid level '" + val + "'");

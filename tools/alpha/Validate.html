@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>CUNeural • Flight recorder</title>
+<style>
+body{background:#0d1823;color:#e8f2f8;max-width:990px;margin:40px auto;padding:0 20px;font:16px/1.6 'Segoe UI',sans-serif}
+h1{font-size:28px;letter-spacing:-.6px;margin:0}header,section{padding:20px;border-bottom:1px solid #334758}small,b{color:#70ebcf}button,select,input::file-selector-button{border:1px solid #486072;background:#1b3245;color:white;padding:9px;border-radius:6px}canvas,input[type=range]{width:100%;accent-color:#70ebcf}pre{white-space:pre-wrap}#warn{color:#ffb36f}#info{color:#bdd1e2}span{color:#f6bd69}
+</style>
+<header><small>CUNEURAL  /  WINDOWS 1.0.1  /  LOCAL</small><h1>Input &amp; motion review · 입력 분석</h1>
+F7 starts and ends a capture. Open CU-*.csv from BepInEx/config. No upload.<br>
+게임에서 F7로 기록을 시작하고 다시 눌러 종료하세요. CSV 파일은 이 창에서만 읽습니다.</header>
+<section><input id="file" type="file" accept=".csv"> <select id="scenario"></select><p id="info"></p><div id="warn" role="alert"></div></section>
+<section><b>Horizontal velocity · 수평</b>　<span>Vertical velocity · 수직</span>　Shading marks inhibited frames
+<canvas width="960" height="230" id="plot"></canvas>
+<input type="range" aria-label="Frame" id="seek" min="0" max="0" value="0">
+<pre id="detail">Waiting for a capture…</pre></section>
+<section>Check the whole run in-game. The chart samples at 10 Hz plus owner and safety transitions. It cannot verify every key edge or prove that a grab succeeded. Gate bits include 4 stop, 16 pause, 128 online and 256 focus loss.</section>
+<script>
+const el=id=>document.getElementById(id), scenarios=[
+['Override · 수동 입력','Pick a distant safe target. Press the opposite direction. Confirm immediate cancellation, then release and check for drift.'],
+['Emergency · 긴급 정지','During a route press F10. Check gate 4 and idle outputs. Clear with F10 and verify no automatic restart.'],
+['Focus · 창 전환','Switch to another window on flat ground. Check focus loss and no resumed route.'],
+['Catch · 낙하','In a disposable save compare a short drop, a dangerous descent near a rope and a distant rope. Record damage and actual climb state.'],
+['Mining · 채굴','Mine a block from rest. Compare a miss and a hit. Look for a short opposing correction without a reversal.'],
+['Hands · 손 조작','At Full level press F9 on a permitted minigame. Move the pointer and verify immediate cancellation. Never enter codes here.']];
+scenarios.forEach(([label],i)=>el('scenario').add(new Option(label,i)));
+el('scenario').onchange=()=>el('info').textContent=scenarios[el('scenario').selectedIndex][1];el('scenario').onchange();
+let data=[];
+function parse(raw){
+ const lines=raw.trim().split(/\r?\n/), names=lines.shift().split(',');
+ if(names.length!==23||names[0]!=='source'||names[22]!=='ownerUse'||!lines.length) throw Error('Choose a CUNeural F7 capture.');
+ return lines.map(line=>{let v=line.split(',');if(v.length!==names.length||v[0]!=='actual'||![1,2,3,7,8].every(i=>Number.isFinite(+v[i]))) throw Error('Incomplete capture. Stop recording before opening.');
+ return Object.fromEntries(names.map((n,i)=>[n,v[i]]))});
+}
+function render(){
+ if(!data.length)return;
+ const n=+el('seek').value,r=data[n],ctx=el('plot').getContext('2d'),x=i=>i*959/Math.max(1,data.length-1);
+ const scale=103/data.reduce((v,d)=>Math.max(v,Math.abs(d.vx),Math.abs(d.vy)),1);
+ ctx.fillStyle='#122535';ctx.fillRect(0,0,960,230);
+ ctx.fillStyle='#473744';data.forEach((d,i)=>{if(+d.gate)ctx.fillRect(x(i),0,Math.max(1,960/data.length),230)});
+ ctx.fillStyle='#587189';ctx.fillRect(0,115,960,1);
+ for(const [key,color] of [['vx','#70ebcf'],['vy','#f6bd69']]){ctx.strokeStyle=color;ctx.beginPath();data.forEach((d,i)=>ctx.lineTo(x(i),115-scale*d[key]));ctx.stroke()}
+ ctx.fillStyle='white';ctx.fillRect(x(n),0,1,230);
+ el('detail').textContent=Object.entries(r).map(([k,v])=>k+' '+(v||'—')).join('   ·   ');
+}
+el('seek').oninput=render;
+el('file').onchange=async e=>{try{
+ data=parse(await e.target.files[0].text());
+ const bad=data.filter(d=>+d.gate && (+d.moveX||+d.moveY||[d.jump,d.aim,d.use].includes('True')));
+ el('warn').textContent=data.length+' samples  /  '+bad.length+' inhibited samples with active output';
+ el('seek').max=data.length-1;el('seek').value=0;render()
+}catch(err){el('warn').textContent=err.message}};
+</script></html>

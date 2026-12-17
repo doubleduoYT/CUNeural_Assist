@@ -64,7 +64,8 @@ namespace CUNeural.Assist.UnityCommon
             s.TextEntryOrMenuOpen = s.Paused || console || ChatOpen;
             s.GameplayUiOpen = (pc.woundView != null && pc.woundView.activeSelf)
                                || (pc.craftingPanel != null && pc.craftingPanel.activeSelf)
-                               || pc.radialOpen;
+                               || pc.radialOpen || pc.isFreecam || body.forceNoMovement
+                               || (pc.tradeMenu != null && pc.tradeMenu.activeSelf);
             s.Online = Online;
 
             // ---- body ----
@@ -216,7 +217,7 @@ namespace CUNeural.Assist.UnityCommon
             }
         }
 
-        private static void ReadMinigame(GameSnapshot s)
+        protected virtual void ReadMinigame(GameSnapshot s)
         {
             MinigameBase mb = MinigameBase.main;
             MinigameState m = s.Minigame;
@@ -231,6 +232,13 @@ namespace CUNeural.Assist.UnityCommon
             m.HandPos = V(mb.handPos);
             m.HandVelocity = V(mb.handVelocity);
             m.HandClicking = mb.handClicking;
+            m.LockProgress = float.NaN;
+            m.HasPick = false;
+            if (mb.currentMinigame is LockpingMinigame pick && mb.currentItem && pick.pickLevel >= 0)
+            {
+                m.HasPick = true;
+                m.LockProgress = pick.lockProgress;
+            }
             m.CrankCharge = float.NaN;
             m.KeypadLength = mb.currentMinigame is KeypadMinigame pad ? pad.current?.Length ?? -1 : -1;
             if (mb.currentMinigame is HandCrankMinigame crank && crank.handle && mb.spawnedMiniGame &&

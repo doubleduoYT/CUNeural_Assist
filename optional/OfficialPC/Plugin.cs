@@ -17,7 +17,7 @@ namespace CUNeural.Assist.OfficialPC
 {
     [BepInPlugin(Id, "CUNeural Assist", "0.1.0")]
     [DefaultExecutionOrder(-500)]
-    public sealed class Plugin : BaseUnityPlugin
+    public sealed partial class Plugin : BaseUnityPlugin
     {
         private const string Id = "cuneural.assist.officialpc";
         private const string Build = "fbc2c232-ba31-4bc7-8403-2bed0c9cf8de";
@@ -30,7 +30,7 @@ namespace CUNeural.Assist.OfficialPC
         }
 
         private readonly HandCommands commands = new HandCommands();
-        private void OnGUI() => commands.Draw();
+        private readonly FallAssist fall = new FallAssist();
         private readonly Reader reader = new Reader();
         private readonly GameSnapshot state = new GameSnapshot();
         private readonly PlayerActivity player = new PlayerActivity();
@@ -60,6 +60,12 @@ namespace CUNeural.Assist.OfficialPC
                 Logger.LogError("Unsupported game assembly, no input hooks installed");
                 return;
             }
+            if (instance != null || Harmony.HasAnyPatches(Id) || Harmony.HasAnyPatches("org.cuneural.navigator"))
+            {
+                Logger.LogError("Another input host is installed");
+                enabled = false;
+                return;
+            }
             try
             {
                 assist = File.Exists(Path.Combine(Path.GetDirectoryName(Info.Location), "Assist.enabled"));
@@ -75,9 +81,9 @@ namespace CUNeural.Assist.OfficialPC
                         DateTime.UtcNow.ToString("yyyyMMddTHHmmssZ"));
                 if (assist)
                 {
-                manager.Register(new FallAssist());
-                manager.Register(new MiningAssist());
-                manager.Register(Hands);
+                    manager.Register(fall);
+                    manager.Register(new MiningAssist());
+                    manager.Register(Hands);
                 }
                 Patch(typeof(PlayerCamera), nameof(PlayerCamera.HandleInput));
                 Patch(typeof(PlayerCamera), "HandleAttacks");
@@ -174,7 +180,9 @@ namespace CUNeural.Assist.OfficialPC
             {
                 if (Input.GetKeyDown(KeyCode.F10)) manager.EmergencyStop.Toggle(Time.unscaledTimeAsDouble,"F10");
                 reader.Read(state);
-                hideAttack = NavigationUi?.Invoke() == true;
+                if (assist && Input.GetKeyDown(KeyCode.F8)) { if (panel) ClosePanel(); else panel = true; }
+                state.TextEntryOrMenuOpen |= panel;
+                hideAttack = panel || NavigationUi?.Invoke() == true;
                 if (assist) commands.Poll(state, manager, Hands);
                 player.Clear();
                 player[InputChannel.MoveX] = Pressed("left") || Pressed("right");
@@ -187,6 +195,7 @@ namespace CUNeural.Assist.OfficialPC
                 player[InputChannel.Aim] = (Input.mousePosition - lastMouse).sqrMagnitude > 0;
                 lastMouse = Input.mousePosition;
                 var result = manager.Tick(state, player);
+                TraceFrame(result);
                 if (result.GlobalInhibit != Runtime.Safety.InhibitReason.None) { Release(); return; }
                 output = result.Outputs;
                 wasJump = jump;
@@ -211,7 +220,8 @@ namespace CUNeural.Assist.OfficialPC
         {
             Release();
             if (instance == this) instance = null;
-            hooks.UnpatchSelf();
+            if (manager != null) hooks.UnpatchSelf();
+            trace?.Dispose();
             manager?.Dispose();
             manager = null;
         }
