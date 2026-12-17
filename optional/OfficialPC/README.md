@@ -26,3 +26,15 @@ available, no synthetic buttons survive and there are no duplicate registrations
 Close the game and remove the three DLLs to uninstall (retain any shared runtime
 needed by other plugins). The hooks affect directional holds, aim and minigame
 clicks only. No Unity-wide input patches, jump or Q injection.
+
+## Windows local alpha 0.1.0-alpha
+
+Use the packaged BepInEx/plugins/CUNeural folder and a single matching Runtime.
+Install the example as BepInEx/config/CUNeural_Assist.ini only after backing up
+existing settings. Test offline, one feature at a time. PC F10 latches the stop.
+The monitor reads only our plugin events from LogOutput.log. Mask bits 1, 2, 4,
+8, 16, 32, 64, 128 represent horizontal, vertical, jump, aim, use, interact,
+switch and ragdoll. These are active output channels, not physical key presses.
+When installed together, use only the matching Navigator alpha build. A live
+session is still required to verify Harmony ordering and emergency release.
+Build both local packages with scripts/package_alpha.py in the Navigator checkout.

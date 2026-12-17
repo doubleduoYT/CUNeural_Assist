@@ -106,3 +106,7 @@ BepInEx numeric metadata 0.1.0. Official PC 1.0.1 local reference compile
 and eight Cecil call-site checks passed. Local Release tests 122/122.
 No Windows execution. Keep F10 and physical overrides in the first manual test.
 No mobile files in the package. Shared runtime dependencies stay one-way.
+
+Verified e6a9630 with Actions 50010889492. The official PC example disables
+each feature until explicitly enabled. No destination planner or release.
+The monitor and paired package builder are in Navigator codex/alpha-windows.
