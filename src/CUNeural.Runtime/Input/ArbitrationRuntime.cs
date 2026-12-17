@@ -107,6 +107,7 @@ namespace CUNeural.Runtime.Input
         {
             double now = state?.UnscaledTime ?? 0;
             var inhibit = SafetyGate.Evaluate(state, EmergencyStop);
+            Arbiter.CurrentPlayer = player;
             bool fault = false;
 
             if (inhibit == InhibitReason.None)
@@ -138,6 +139,7 @@ namespace CUNeural.Runtime.Input
                 foreach (var c in _clients) SuspendClient(c);
             }
 
+            Arbiter.CurrentPlayer = null;
             _frame.Outputs = Arbiter.Resolve(now, player, inhibit != InhibitReason.None);
             _frame.Inhibit = inhibit;
             FrameResolved?.Invoke(_frame, state);

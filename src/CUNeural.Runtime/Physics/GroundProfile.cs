@@ -39,7 +39,7 @@ namespace CUNeural.Runtime.Physics
                 if (d < bestD) { bestD = d; best = i; }
             }
             float spacing = probes.Count > 1 ? System.Math.Abs(probes[probes.Count - 1].OffsetX - probes[0].OffsetX) / (probes.Count - 1) : 1f;
-            if (bestD > spacing * 0.5f + 1e-4f) return float.NaN;
+            if (best < 0 || !MathUtil.IsFinite(spacing) || bestD > spacing * 0.5f + 1e-4f) return float.NaN;
             var p = probes[best];
             if (p.Normal.IsFinite && p.Normal.Magnitude > 0.1f) normal = p.Normal.Normalized;
             return p.HitY;
@@ -88,12 +88,16 @@ namespace CUNeural.Runtime.Physics
 
         private double _until = double.NegativeInfinity;
         private bool _hasPrev;
-        private bool _prevClimbing, _prevGrounded;
+        private bool _prevClimbing;
+        private double _lastTime;
         private float _prevVy;
 
         public void Observe(GameSnapshot s)
         {
-            if (s == null || !s.Valid) { _hasPrev = false; return; }
+            if (s == null || !s.Valid || double.IsNaN(s.GameTime) || double.IsInfinity(s.GameTime))
+            { Reset(); return; }
+            if (s.GameTime < _lastTime) Reset();
+            _lastTime = s.GameTime;
             if (_hasPrev)
             {
                 if (s.Climbing && !_prevClimbing) _until = s.GameTime + AfterGrab;
@@ -104,7 +108,6 @@ namespace CUNeural.Runtime.Physics
                     _until = System.Math.Max(_until, s.GameTime + AfterJump);
             }
             _prevClimbing = s.Climbing;
-            _prevGrounded = s.Grounded;
             _prevVy = s.Velocity.Y;
             _hasPrev = true;
         }

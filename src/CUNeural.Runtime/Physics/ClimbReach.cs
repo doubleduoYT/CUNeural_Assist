@@ -81,7 +81,7 @@ namespace CUNeural.Runtime.Physics
             target = GameCandidate(p, climbables);
             distance = float.PositiveInfinity;
             if (target == null) return false;
-            if (target.SecondsSinceLastGrab + extraTime <= GameRegrabCooldown) return false;
+            if (!(target.SecondsSinceLastGrab + extraTime > GameRegrabCooldown)) return false;
             distance = DistanceToPolyline(p, target.Path);
             return distance < GameGrabRadius;
         }

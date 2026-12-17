@@ -61,6 +61,8 @@ namespace CUNeural.Assist.UnityPort
             // shares this arbiter and emergency stop instead of driving input on its own.
             Manager = new ModuleManager(cfg, ArbitrationRuntime.Shared);
             Manager.Register(LoopbackTest);
+            if (!cfg.Modules.ContainsKey("fall_assist")) cfg.Module("fall_assist").Enabled = false;
+            Manager.Register(new FallAssist());
             ApplyHotkeyConfig();
             if (!File.Exists(ConfigPath)) SaveConfig();
             if (cfg.DiagnosticsCsv)

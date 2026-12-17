@@ -97,6 +97,16 @@ namespace CUNeural.Runtime.Observation
         // ---- held item (active hand) ----
         public HeldItemInfo ActiveItem = new HeldItemInfo();
 
+        public void RefreshActiveItem()
+        {
+            string id = HandSlot == 0 || HandSlot == 1 ? HeldItemIds[HandSlot] : null;
+            ActiveItem.Present = !string.IsNullOrEmpty(id);
+            ActiveItem.Id = id ?? string.Empty;
+            ActiveItem.Category = string.Empty;
+            ActiveItem.Condition = float.NaN;
+            ActiveItem.AutoAttack = ActiveItem.UsableWithLmb = false;
+        }
+
         // ---- minigame ----
         public MinigameState Minigame = new MinigameState();
     }
